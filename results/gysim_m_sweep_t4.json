@@ -1,0 +1,6 @@
+{"device": "cuda (T4, Colab)", "source": "pasted Colab output 2026-12-13",
+ "us_per_cycle": {"1": 893.3, "2": 528.09, "8": 272.84, "16": 199.79, "64": 159.76, "256": 160.97, "512": 161.03, "4096": 154.83},
+ "fit": {"steady_us_per_cycle": 162.226, "launch_overhead_us": 732.93, "n_rec_cycles": 4.52},
+ "held_out": {"16": {"pred_us": 208.03, "meas_us": 199.79, "err_pct": -4.1},
+              "256": {"pred_us": 165.09, "meas_us": 160.97, "err_pct": -2.6},
+              "4096": {"pred_us": 162.4, "meas_us": 154.83, "err_pct": -4.9}}}

@@ -89,3 +89,8 @@ code state, or plans** (keep short; move old items to the Done log).
   shorter than the pipe (waits stack: 12-16 cycles vs 4-8 predicted).
 - (c) Cycles per launch on CPU: launch overhead ~0.3 cycles -> batching changes speed <=1.3x
   (M=1 vs best), nothing beyond M~8. GPU (Colab) untested; that is where it could matter.
+- (c) on **T4 GPU**: launch cost = 4.52 cycles (CPU 0.3). Batching M=1 -> M>=64 cuts
+  893 -> ~155-160 us/cycle = **5.6-5.8x faster tests**. Formula time = c(1 + N_rec/M), fitted
+  on 5 M values, predicted the 3 held-out M within 2.6-4.9%. Rule: M >= ~10 x N_rec (~45-64)
+  gets >= 90% of the gain. This is a real, predicted test speed-up: from batching, not from the
+  profiler. Likely the gysim/Colab speed-up the user saw (fast seed replay = bigger M).
