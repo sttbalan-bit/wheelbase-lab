@@ -94,8 +94,30 @@ skid-capacity); `results/tune_wheelbase_cpu.json`.
   hardware comparison.
 - `ema_alpha=0.05` (a slow, stable baseline) wins at 2 of 3 contexts.
 
+## Context-scaling wakeup workload (designed 2026-12-13)
+`tools/workloads.py: build_scaling_workload` (same return shape as coma-kv's
+`build_multihop_workload`, plus a `meta` dict). Self-check: `python tools/workloads.py`.
+- Hops `H = round(rho × ctx / 1024)` (`rho` = `hops_per_1k_tokens`); `rho=0.5` gives
+  4 / 8 / 16 hops at 8K / 16K / 32K.
+- Fixed `num_steps` (128); hops spread evenly after a 20-step warmup, so eta stays
+  comparable. Too many hops for the step budget are capped (`meta.capped`).
+- Distinct, spread-out anchors, so an earlier wakeup can't make a later hop free.
+- **Two sweeps:** (a) context 8K/16K/32K at fixed `rho` (wakeups scale with context);
+  (b) `rho` 0.25/0.5/1.0 at fixed 16K (wakeup density without context change).
+  Together they separate "longer context" from "more wakeups".
+- **Validity gate:** OFF arm should show ~2H resuscitation events, ON ~H. If not, the
+  run did not exercise the stall path and is not evidence.
+- **Hypothesis:** if the wheelbase is a stall-hider, OFF eta falls as H grows and the
+  ON/OFF gain grows with it, on both CPU and T4.
+- **Watch for:** at 16 hops the arena's `max_active_blocks=32` and `skid_capacity`
+  come under pressure (evictions) — that is realistic, but note it when reading results.
+- Wiring into `tune_wheelbase.py` (`--workload scaling --rho`) waits until the
+  running CPU sweep finishes, since each context re-reads that file.
+
 ## TODO
 - [x] `tools/tune_wheelbase.py` — sweeps budget/ema/prefetch/skid against the engine.
+- [x] Design the context-scaling wakeup workload (`tools/workloads.py`).
+- [ ] Wire `--workload scaling` into the harness; run sweeps (a) and (b) on CPU + T4.
 - [x] Run the same sweep on Colab T4 (`--device cuda`).
 - [ ] Matched CPU sweep (28L / 128 steps) so the prefetch flip is a clean hardware comparison.
 - [ ] A workload whose wakeup count scales with context, to test the context question.
