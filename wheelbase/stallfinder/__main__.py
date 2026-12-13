@@ -20,7 +20,13 @@ def main(argv=None):
     r.add_argument("--holdout", type=int)
     r.add_argument("--loop")
     r.add_argument("--out")
+    sub.add_parser("selfcheck")
     a = ap.parse_args(argv)
+    if a.cmd == "selfcheck":
+        from .selfcheck import selfcheck
+        res = selfcheck()
+        print("\n".join(f"{k}: {v}" for k, v in res.items()))
+        return 0 if all(v for k, v in res.items() if k.endswith("_ok")) else 1
     try:
         s = run(a.script, rest, a.repeats, a.sweep_m, a.holdout, a.loop, out=a.out)
     except (RuntimeError, ValueError) as e:
