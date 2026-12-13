@@ -146,3 +146,6 @@ exact on 2048/2048 lags for both designs at L = 4..32 (results/skid_research_cpu
 and designs are checked one at a time (the 64K-lane T4 sweep had run out of GPU memory).
 User's gysim_doppler_wheelbase_fusion.py: passes (bp 71), but its runner is not gysim (one torch op
 per gate, 1024 identical lanes, no data check): 0.04 M vs gysim 0.29 M lane-cycles/s on CPU.
+T4 skid re-run (03a33bd, results/stalls_skid_t4_summary.md): no OOM; horizon exact 4096/4096 for both
+designs at L = 4..32. 4K lanes: checker 48%, already batched (verified). 64K lanes: sim 47%, checker
+2.87 s -> 2.08 s (38% -> 24%); batching withheld (work-bound GPU). Next lever if wanted: all-lane checks on GPU.
