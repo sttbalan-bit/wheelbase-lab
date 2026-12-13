@@ -113,3 +113,7 @@ Airflow on CPU is U-shaped in M (ms/case: M1 153, M2 98, M4 83, M8 95, M16 126):
 (1.85x) then cache pressure hurts; the formula assumes constant per-case work, so the tool rightly refuses.
 Known quirk: a stage at ~100% share prints a huge ceiling (1/(1-share)); cosmetic.
 T4 cells: workflows.md "gysim communication blocks" and "airflow test". Not yet run.
+Formula tweak for the U-curve (tools/aero_u_fit.py, results/aero_u_fit_cpu.json): t(M) = c(1 + N_rec/M) + k*M.
+Fit on M = 1, 2, 16 only; held-out M = 3, 4, 6, 8, 12: original formula off by up to 41% and says "bigger M is
+always better"; tweaked formula within 3-12% (under the 15% bar) and predicts best M = sqrt(c*N_rec/k) = 4.4
+(measured best 4, 1.75x over M=1). Not yet in wheelbase/stallfinder/fit.py.
