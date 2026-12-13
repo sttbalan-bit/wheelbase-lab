@@ -344,7 +344,7 @@ for lanes in (4096, 262144):
     print(open(f"/content/wheelbase-lab/{out[:-5]}.md").read())
 ```
 Expected on T4 (`results/crc32_breakdown_t4.json`): 4096 lanes loop "verified", N_rec ~4.8 (rec M ~44),
-current M 65 vs rec M ~44: expect "already at/above recommended M, no gain" (or a small gain if current M is lower). CPU run: `results/stalls_crc32_cpu.md`.
+current M 65 vs rec M ~44: expect "already batched at M=65 (>= recommended M), no gain" (or a small gain if current M is lower). CPU run: `results/stalls_crc32_cpu.md`.
 Local: `E:\gpu-yosys-sim\.venv\Scripts\python.exe -m wheelbase.stallfinder run examples/gysim_crc32_stalls.py ...`
 (venv has `pip install -e E:\wheelbase-lab --no-deps`; set `YOWASP_CACHE_DIR=D:\re-suite\cache\YoWASP`).
 Real-model: `python tools/real_ab.py --self-check --stalls` also writes `<out>_stalls.json`.

@@ -78,7 +78,7 @@ def summarize(warm, cold=None, sweep=None):
                        f"ceiling {stages[top1]['fix_ceiling_x']:.2f}x).")
     for n, l in loops.items():
         if l.get("already_batched"):
-            verdict.append(f"Batching {n}: already at/above recommended M ({l['current_m']}), "
+            verdict.append(f"Batching {n}: already batched at M={l['current_m']} (>= recommended M), "
                            f"no gain ({l['status']}).")
         elif l["status"] in ("verified", "unverified"):
             e = l["holdout_err_pct"]

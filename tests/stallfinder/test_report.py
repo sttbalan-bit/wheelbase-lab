@@ -106,7 +106,7 @@ def test_batching_line_predicted_x_and_already_batched():
     s = summarize([run(wall=9.0, loops=loops)], sweep=sw)
     l = s["loops"]["L"]
     assert l["recommended_m"] is None and l["pred_whole_x"] is None and l["already_batched"]
-    assert s["verdict"][1] == "Batching L: already at/above recommended M (64), no gain (verified)."
+    assert s["verdict"][1] == "Batching L: already batched at M=64 (>= recommended M), no gain (verified)."
     assert ", recommended M" not in to_markdown(s)
 
 

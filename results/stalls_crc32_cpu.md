@@ -1,7 +1,7 @@
 # Stall finder report
 
 Biggest stall: synth (70.3%, ceiling 3.33x).
-Batching sim: already at/above recommended M (65), no gain (verified).
+Batching sim: already batched at M=65 (>= recommended M), no gain (verified).
 
 Warm total 0.781 s, unstaged 0.5%, timer overhead 2.5 us
 
