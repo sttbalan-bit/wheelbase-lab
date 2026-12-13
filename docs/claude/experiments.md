@@ -143,9 +143,35 @@ skid-capacity); `results/tune_wheelbase_cpu.json`.
 - Wiring into `tune_wheelbase.py` (`--workload scaling --rho`) waits until the
   running CPU sweep finishes, since each context re-reads that file.
 
+## CPU scaling sweep (28L / 128 steps, 8 settings each) — 2026-12-13
+`results/scaling_cpu_ctx*_rho*.json`. All 5 cells pass the wakeup gate exactly
+(OFF events = 2H, ON = H). Means over the 8 settings:
+
+| ctx | rho | hops | eta off | eta on | mean gain (sd) | best gain |
+|---|---|---|---|---|---|---|
+| 8K | 0.5 | 4 | 73.4% | 86.5% | 1.181× (0.05) | 1.266× |
+| 16K | 0.25 | 4 | 70.7% | 84.0% | 1.190× (0.04) | 1.285× |
+| 16K | 0.5 | 8 | 56.6% | 75.0% | 1.332× (0.09) | 1.476× |
+| 16K | 1.0 | 16 | 38.8% | 59.3% | 1.538× (0.10) | 1.671× |
+| 32K | 0.5 | 16 | 43.6% | 61.8% | 1.445× (0.17) | 1.638× |
+
+- **The gain grows with the number of wakeups:** 4 → 8 → 16 hops gives 1.18–1.19× →
+  1.33× → 1.45–1.54×, while eta without the wheelbase falls 71–73% → 57% → 39–44%.
+  This is what a stall-hider should do, and it confirms the theory on CPU.
+- **Context size itself does not matter; wakeup count does.** Same hops, different
+  context: 4 hops at 8K vs 16K → 1.181× vs 1.190×; 16 hops at 16K vs 32K → 1.538× vs
+  1.445× (32K is noisier, sd 0.17). The earlier "flat across context" result was
+  because hops were fixed at 2.
+- **It hides most, not all, of the stall.** eta with the wheelbase also falls as hops
+  rise (86% → 59%), and the median per-event stall reduction drops from ~6.5× to
+  ~4.5× at 16 hops — likely arena/skid pressure at high wakeup density.
+- Caveats: synthetic workload; gain is the eta ratio, not wall-clock tokens/s; T4
+  run of the same sweep still pending.
+
 ## TODO
 - [x] `tools/tune_wheelbase.py` — sweeps budget/ema/prefetch/skid against the engine.
 - [x] Design the context-scaling wakeup workload (`tools/workloads.py`).
+- [x] CPU scaling sweep: gain grows with wakeup count (1.18× → 1.54×).
 - [ ] Wire `--workload scaling` into the harness; run sweeps (a) and (b) on CPU + T4.
 - [x] Run the same sweep on Colab T4 (`--device cuda`).
 - [ ] Matched CPU sweep (28L / 128 steps) so the prefetch flip is a clean hardware comparison.

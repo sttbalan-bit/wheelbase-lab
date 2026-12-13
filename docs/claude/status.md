@@ -34,9 +34,13 @@ code state, or plans** (keep short; move old items to the Done log).
   `ema=0.05, prefetch=1, cap=2` as best at all 3 contexts → T4 may prefer it (confirm
   with full-grid means).
 
+- **CPU scaling sweep: theory confirmed on CPU.** Gain grows with wakeup count:
+  4 hops 1.18×, 8 hops 1.33×, 16 hops 1.45–1.54×; all wakeup gates pass. Context
+  size alone does not change the gain; wakeup count does.
+
 ## Next steps
-1. Run the scaling-workload sweep on T4 (cell in `workflows.md`) — does the gain grow
-   with wakeup count? Then the same on CPU.
+1. Run the scaling-workload sweep on T4 (cell in `workflows.md`) to see if the same
+   trend holds, and how much steeper it is on GPU.
 2. Long-context sparse real-model A/B (CPU + Colab T4), **wall-clock tok/s**, in the
    stall-bound regime; map where the wheelbase crosses from overhead to accelerator.
 3. **Pull the T4 raw JSON** (`colab_wheelbase_ab.json`) off the Colab VM into
