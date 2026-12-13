@@ -47,8 +47,9 @@ code state, or plans** (keep short; move old items to the Done log).
 ## Next steps
 1. Run the scaling-workload sweep on T4 (cell in `workflows.md`) to see if the same
    trend holds, and how much steeper it is on GPU.
-2. Real-model CPU grid with `real_ab.py` (current policy) as the baseline, then try a
-   better next-block predictor and compare `cold_reduction_pct` and ms/token.
+2. Real-model CPU grid with `real_ab.py` (A/B, running 2026-12-13). Then run arm C,
+   the margin next-block predictor (`tools/predictors.py`; synthetic −33% cold vs
+   −13% for the shipped rule), on CPU and T4 (cell in `workflows.md` includes C).
 2. Long-context sparse real-model A/B (CPU + Colab T4), **wall-clock tok/s**, in the
    stall-bound regime; map where the wheelbase crosses from overhead to accelerator.
 3. **Pull the T4 raw JSON** (`colab_wheelbase_ab.json`) off the Colab VM into

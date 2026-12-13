@@ -130,7 +130,8 @@ for f in sorted(glob.glob("/content/results/scaling_*.json")):
 Qwen2.5-0.5B, wheelbase off (A) vs on (B) vs plain fp16 (R), salience 0.05/0.10/0.20,
 3 repeats. 2K/4K match the CPU grid (hardware comparison); 8K/16K test longer
 context. One run per context, so a crash at 16K keeps the others. Needs the
-MuSiQue file, which is in coma-kv. Upload fallback: `tools/real_ab.py` only.
+MuSiQue file, which is in coma-kv. Arm C = margin next-block predictor
+(`tools/predictors.py`). Upload fallback: `tools/real_ab.py` AND `tools/predictors.py`.
 
 ```python
 # ── Wheelbase real-model A/B (T4) ──
@@ -145,10 +146,10 @@ assert os.path.exists("/content/coma-kv/musique_ans_v1.0_dev.jsonl"), "coma-kv c
 if os.path.isdir("/content/wheelbase-lab/tools"):
     TOOLS = "/content/wheelbase-lab/tools"
 else:
-    print("wheelbase-lab not cloneable with this token -> upload tools/real_ab.py")
+    print("wheelbase-lab not cloneable with this token -> upload tools/real_ab.py AND tools/predictors.py")
     os.makedirs("/content/tools", exist_ok=True); os.chdir("/content/tools"); files.upload(); os.chdir("/content")
     TOOLS = "/content/tools"
-assert os.path.exists(f"{TOOLS}/real_ab.py"), "real_ab.py missing"
+assert all(os.path.exists(f"{TOOLS}/{n}") for n in ("real_ab.py", "predictors.py")), "upload both files"
 os.system('pip -q install "transformers>=4.56"')   # real_ab passes dtype=, needs a recent transformers
 os.system("nvidia-smi -L")
 
@@ -160,13 +161,17 @@ for ctx in (2048, 4096, 8192, 16384):
     print(f"--- ctx={ctx} rc={r.returncode}"); print(r.stdout[-1500:] if r.returncode == 0 else r.stderr[-2500:])
 
 print("\n==== real_ab T4 summary ====")
-print(f"{'ctx':>6} {'sal':>5} | {'A ms':>7} {'B ms':>7} {'fp16':>7} | wake% | cold/st | cold-% | B/A    | NLL A/B/R           | verdict")
+print(f"{'ctx':>6} {'sal':>5} | {'A ms':>7} {'B ms':>7} {'C ms':>7} {'fp16':>7} | wake% | cold/st | "
+      f"B cold-% | C cold-% | B/A    | C/A    | NLL A/B/C/R | verdict B / C")
 for f in sorted(glob.glob("/content/results/real_ab_t4_ctx*.json"), key=lambda p: int(p.split("ctx")[-1][:-5])):
     for c in json.load(open(f))["cells"]:
         A, B, R = c["arms"]["A_off"], c["arms"]["B_on"], c["ref_fp16"] or {}
-        print(f"{c['ctx']:>6} {c['salience']:>5} | {A['ms_median']:>7} {B['ms_median']:>7} {R.get('ms_median','-'):>7} | "
-              f"{A['wakeup_rate_pct']:>5} | {A['cold_per_step']:>7} | {c['cold_reduction_pct']!s:>6} | "
-              f"{c['b_vs_a_speedup_x']:>5}x | {A['nll']}/{B['nll']}/{R.get('nll','-')} | {c['verdict']}")
+        C = c["arms"].get("C_margin", {})
+        print(f"{c['ctx']:>6} {c['salience']:>5} | {A['ms_median']:>7} {B['ms_median']:>7} {C.get('ms_median','-'):>7} "
+              f"{R.get('ms_median','-'):>7} | {A['wakeup_rate_pct']:>5} | {A['cold_per_step']:>7} | "
+              f"{c['cold_reduction_pct']!s:>8} | {c.get('c_cold_reduction_pct','-')!s:>8} | "
+              f"{c['b_vs_a_speedup_x']:>5}x | {c.get('c_vs_a_speedup_x','-')!s:>5}x | "
+              f"{A['nll']}/{B['nll']}/{C.get('nll','-')}/{R.get('nll','-')} | {c['verdict']} / {c.get('verdict_c','-')}")
 ```
 Paste the summary block back; the per-ctx JSONs can be downloaded with
 `files.download(...)` if the full repeats are wanted.

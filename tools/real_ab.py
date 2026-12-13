@@ -2,7 +2,9 @@
 """Real-model long-context A/B: wheelbase (skid prefetch) ON vs OFF, by wall clock.
 
 Design: docs/claude/real-model-ab.md. For each (ctx, salience_ratio) cell:
-  R = fp16 DynamicCache (reference), A = tiered sparse skid OFF, B = tiered sparse skid ON.
+  R = fp16 DynamicCache (reference), A = tiered sparse skid OFF, B = tiered sparse skid ON
+  (shipped neighbour prefetch), C = skid ON with the margin next-block predictor
+  (tools/predictors.py; --margin 0 skips it).
 Same prefill, same fixed continuation fed one token at a time (teacher-forced), so all
 arms process identical tokens. Per arm and repeat: median ms/token (warmup dropped),
 wakeup counts per step, skid hits, and mean next-token NLL on the continuation (quality).
@@ -57,6 +59,8 @@ def main():
     ap.add_argument("--prefetch", type=int, default=2)
     ap.add_argument("--skid-cap", type=int, default=8)
     ap.add_argument("--max-active", type=int, default=64)
+    ap.add_argument("--margin", type=int, default=4,
+                    help="arm C: margin next-block predictor stages this many blocks/step (0 = skip arm C)")
     ap.add_argument("--no-ref", action="store_true", help="skip the fp16 reference arm")
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--self-check", action="store_true")
@@ -72,6 +76,8 @@ def main():
     import torch.nn.functional as F
     from transformers import AutoModelForCausalLM, AutoTokenizer, DynamicCache
     from coma_kv import TieredComaCache
+    from predictors import make_margin_cache  # tools/ is on sys.path as the script dir
+    MarginCache = make_margin_cache(TieredComaCache)
     if a.device == "cpu":
         torch.set_num_threads(a.threads)
 
@@ -87,8 +93,9 @@ def main():
     def fwd(ids, cache):
         return model(ids.to(model.device), past_key_values=cache, use_cache=True).logits
 
-    def tiered(ctx, sal, skid_on):
-        return TieredComaCache(
+    def tiered(ctx, sal, skid_on, margin=0):
+        cls, extra = (MarginCache, {"margin": margin}) if margin else (TieredComaCache, {})
+        return cls(**extra,
             num_layers=cfg.num_hidden_layers, num_kv_heads=cfg.num_key_value_heads,
             head_dim=head_dim, sink_size=16, block_size=16, max_seq_len=ctx + a.decode + 16,
             salience_ratio=sal, enable_tiered_arena=True, use_skid_buffer=skid_on,
@@ -139,8 +146,9 @@ def main():
                    "nll": reps[0]["nll"]}
         for sal in a.salience:
             arms = {}
-            for name, skid_on in (("A_off", False), ("B_on", True)):
-                reps = [run_arm(pre, lambda: fill(pre, tiered(ctx, sal, skid_on)), cont)
+            plan = [("A_off", False, 0), ("B_on", True, 0)] + ([("C_margin", True, a.margin)] if a.margin else [])
+            for name, skid_on, margin in plan:
+                reps = [run_arm(pre, lambda: fill(pre, tiered(ctx, sal, skid_on, margin)), cont)
                         for _ in range(a.repeats)]
                 ms = [r["ms_median"] for r in reps]
                 arms[name] = {"ms_median": round(st.median(ms), 2),
@@ -152,29 +160,41 @@ def main():
                               "nll": round(reps[0]["nll"], 4),
                               "selected_blocks": reps[0]["selected_blocks"],
                               "n_blocks": reps[0]["n_blocks"]}
-            A, B = arms["A_off"], arms["B_on"]
-            gap = A["ms_median"] - B["ms_median"]
-            noise = max(A["ms_spread"], B["ms_spread"])
+            A = arms["A_off"]
             gate = A["wakeup_rate_pct"] > 0
-            verdict = ("not evidence (A had no wakeups)" if not gate else
-                       "tie" if abs(gap) <= noise or abs(gap) / A["ms_median"] < 0.05 else
-                       "B faster" if gap > 0 else "B slower")
+
+            def judge(X, tag):
+                gap = A["ms_median"] - X["ms_median"]
+                if not gate:
+                    return "not evidence (A had no wakeups)"
+                if abs(gap) <= max(A["ms_spread"], X["ms_spread"]) or abs(gap) / A["ms_median"] < 0.05:
+                    return "tie"
+                return f"{tag} faster" if gap > 0 else f"{tag} slower"
+
+            def cold_cut(X):  # prefetch accuracy proxy: share of A's cold wakeups that X avoided
+                return round(100 * (A["cold_per_step"] - X["cold_per_step"]) / A["cold_per_step"], 1) \
+                    if A["cold_per_step"] else None
+
+            B = arms["B_on"]
             cell = {"ctx": ctx, "salience": sal, "prefill_s": round(prefill_s, 2),
                     "ref_fp16": ref and {"ms_median": round(ref["ms_median"], 2), "nll": round(ref["nll"], 4)},
                     "arms": arms, "b_vs_a_speedup_x": round(A["ms_median"] / B["ms_median"], 3),
-                    # prefetch accuracy proxy: share of A's cold wakeups that B avoided
-                    "cold_reduction_pct": round(100 * (A["cold_per_step"] - B["cold_per_step"])
-                                                / A["cold_per_step"], 1) if A["cold_per_step"] else None,
-                    "gate_wakeups": gate, "verdict": verdict}
+                    "cold_reduction_pct": cold_cut(B), "gate_wakeups": gate, "verdict": judge(B, "B")}
+            line = (f"ctx={ctx} sal={sal}: A {A['ms_median']}ms (+/-{A['ms_spread']}, wake {A['wakeup_rate_pct']}%, "
+                    f"{A['cold_per_step']} cold/step) | B {B['ms_median']}ms (+/-{B['ms_spread']}) "
+                    f"B/A {cell['b_vs_a_speedup_x']}x cold -{cell['cold_reduction_pct']}% {cell['verdict']}")
+            if "C_margin" in arms:
+                C = arms["C_margin"]
+                cell.update(c_vs_a_speedup_x=round(A["ms_median"] / C["ms_median"], 3),
+                            c_cold_reduction_pct=cold_cut(C), verdict_c=judge(C, "C"))
+                line += (f" | C {C['ms_median']}ms (+/-{C['ms_spread']}) C/A {cell['c_vs_a_speedup_x']}x "
+                         f"cold -{cell['c_cold_reduction_pct']}% {cell['verdict_c']}")
             cells.append(cell)
-            print(f"ctx={ctx} sal={sal}: A {A['ms_median']}ms (+/-{A['ms_spread']}, wake {A['wakeup_rate_pct']}%, "
-                  f"{A['cold_per_step']} cold/step) | B {B['ms_median']}ms (+/-{B['ms_spread']}) | "
-                  f"B/A {cell['b_vs_a_speedup_x']}x, cold -{cell['cold_reduction_pct']}% -> {verdict}"
-                  + (f" | fp16 {cell['ref_fp16']['ms_median']}ms" if ref else ""))
+            print(line + (f" | fp16 {cell['ref_fp16']['ms_median']}ms" if ref else ""))
 
     out = {"harness": "real_ab", "config": {k: getattr(a, k) for k in (
         "model", "device", "ctx", "salience", "decode", "warmup", "repeats", "workload",
-        "depth", "prefetch", "skid_cap", "max_active", "threads")}, "cells": cells}
+        "depth", "prefetch", "skid_cap", "max_active", "margin", "threads")}, "cells": cells}
     path = os.path.join(REPO, a.out)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:

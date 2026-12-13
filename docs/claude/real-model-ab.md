@@ -105,6 +105,21 @@ there is.
   selection, which overlaps heavily step to step). `real_ab.py` reports
   `cold_reduction_pct` to measure prediction quality directly.
 
+## Margin next-block predictor (built 2026-12-13) — arm C
+`tools/predictors.py`, a subclass of `TieredComaCache` (coma-kv not changed).
+- **Why the shipped rule misses:** it stages neighbours of the two lowest-id selected
+  blocks *in the same step, just before they are read*, so it is not ahead of anything,
+  and the neighbours are by key similarity, not by what the next query will pick.
+- **Margin rule:** after this step's gather, stage the best-scoring blocks ranked just
+  below the top-k that are not already resident (up to `--margin`, default 4, ≤ skid
+  capacity). Decode queries drift slowly, so these are the likeliest next entrants.
+  Staging uses the arena's async path, so it overlaps the rest of the step. Tier layout
+  is identical to A/B; only the prefetch rule differs.
+- **Synthetic self-test** (`python tools/predictors.py`, drifting query, 2 layers):
+  cold wakeups off 111 / shipped rule 97 (−13%) / margin 74 (−33%); skid hits 38 → 98.
+- **Not yet measured on the real model.** `real_ab.py` now runs C by default; the CPU
+  grid started before C existed, so it has A/B only.
+
 ## Build plan
 1. **Probe first (cheap):** one MuSiQue case, 2K, CPU, A only; log per-step cold counts.
    That alone resolves the eta=100% ambiguity. Run it when no other sweep is running.
