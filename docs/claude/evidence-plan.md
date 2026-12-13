@@ -38,3 +38,26 @@ If steps 1-3 pass, design the "wheelbase planner": two short timing runs give c 
 it prints the M that reaches 90% of the gain (about 10 x N_rec) and the expected speed-up;
 for RTL it gives eta with the stall term and warns when bursts are shorter than the pipe.
 The profiler (per-cycle monitor) stays a design-checking tool, not a speed tool.
+
+## Findings from reading gysim (2026-12-13)
+- **E3 is explained in gysim's own status (lines ~196-208):** the run() fast path sped up the
+  per-cycle *microbenchmark* (CRC 4096 lanes 2.5x ... RV32I 65k 1.02x) but **end-to-end
+  examples did not speed up** (CRC 262k 2.05 -> 2.09 s, RV32I fuzz 7.2 -> 7.1 s). Whole runs
+  are dominated by one-time Triton JIT + graph capture and by the Python reference model;
+  RV32I 65k is memory-bandwidth bound; small designs are bound by kernel count
+  (~2 x logic levels per cycle), not Python.
+- **The 5 "per-cycle" scripts:** the loops in `closedloop.py` / `fuzz.py` / `iss.py` are the
+  Python reference ISS (`ref.step()` per checked lane), not the simulator. Batching cannot
+  touch them. `axi/compare.py` already runs the sim in chunks (`run()` per chunk) and steps
+  only a Python checker per cycle. `bench/bench.py` is a microbenchmark.
+- **So the formula must be applied to the whole test, not one loop:**
+    total = fixed (JIT, graph capture, setup) + checker (reference model)
+            + cycles x c x (1 + N_rec / M)
+  Batching only shrinks the last term. The speed-up of a whole test is capped by the share of
+  time in that term (Amdahl), which is why E3's 2.5x never reached the end-to-end runs.
+
+## Revised step 3
+Pick one end-to-end test (`examples/crc32_fuzz.py` on T4). Time its three terms separately
+(fixed / sim / checker). Predict the whole-test gain from batching = Amdahl over the sim
+term, then measure. Pass: within 15%. This is the honest test of "can the theory change
+the course of a real test".
