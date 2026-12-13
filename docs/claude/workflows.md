@@ -143,11 +143,63 @@ One unpredictable attention jump; per-phase metrics and gates (design in
 python -u tools/real_ab.py --workload passkey --self-check        # ~1 min
 python -u tools/real_ab.py --workload passkey --ctx 2048 4096 --salience 0.05 0.10 --out results/passkey_cpu.json
 ```
-T4: in the main T4 cell, change the run line to
-`"--workload", "passkey", "--ctx", "4096", "8192", "16384", "--salience", "0.05", "0.10",
-"--out", "/content/results/passkey_t4.json"` (one run; loop over ctx if 16K risks OOM).
 Each passkey cell prints a second line: key blocks + tiers, cold cut per phase for B
 and C, key recall in A, answer NLL per arm, onset stall, gates.
+
+T4 cell (4K/8K/16K, one run per ctx so a 16K OOM keeps the rest):
+```python
+# ── Wheelbase passkey A/B with arm C (T4) ──
+from google.colab import userdata, files
+import os, sys, subprocess, json, glob
+TOKEN = userdata.get("GITHUB_TOKEN")
+os.chdir("/content")
+for repo in ("coma-kv", "wheelbase-lab"):
+    os.system(f"rm -rf {repo}")
+    os.system(f"git clone -q https://{TOKEN}@github.com/sttbalan-bit/{repo}.git")
+assert os.path.exists("/content/coma-kv/musique_ans_v1.0_dev.jsonl"), "coma-kv clone failed"
+if os.path.isdir("/content/wheelbase-lab/tools"):
+    TOOLS = "/content/wheelbase-lab/tools"
+else:
+    print("wheelbase-lab not cloneable with this token -> upload tools/real_ab.py AND tools/predictors.py")
+    os.makedirs("/content/tools", exist_ok=True); os.chdir("/content/tools"); files.upload(); os.chdir("/content")
+    TOOLS = "/content/tools"
+assert all(os.path.exists(f"{TOOLS}/{n}") for n in ("real_ab.py", "predictors.py")), "upload both files"
+assert "recall-at" in open(f"{TOOLS}/real_ab.py").read(), "old real_ab.py: needs the passkey build"
+os.system('pip -q install "transformers>=4.56"')
+os.system("nvidia-smi -L")
+
+for ctx in (4096, 8192, 16384):
+    out = f"/content/results/passkey_t4_ctx{ctx}.json"
+    r = subprocess.run([sys.executable, f"{TOOLS}/real_ab.py", "--device", "cuda",
+        "--coma-kv", "/content/coma-kv", "--workload", "passkey", "--ctx", str(ctx),
+        "--depth", "0.1", "0.5", "0.9", "--salience", "0.05", "0.10", "--out", out],
+        capture_output=True, text=True)
+    print(f"--- ctx={ctx} rc={r.returncode}"); print(r.stdout[-3000:] if r.returncode == 0 else r.stderr[-2500:])
+
+PH = ("drift", "onset", "answer", "after")
+print("\n==== passkey T4 summary ====")
+print(f"{'ctx':>6} {'dep':>4} {'sal':>5} | key tiers | A cold/step by phase | B cut% by phase     | "
+      f"C cut% by phase     | key rec A | ans NLL A/B/C/R      | stall A/B/C ms | B/A    C/A    | gates")
+rows = []
+for f in glob.glob("/content/results/passkey_t4_ctx*.json"):
+    rows += json.load(open(f))["cells"]
+for c in sorted(rows, key=lambda c: (c["ctx"], c["passkey"]["depth"], c["salience"])):
+    p, ar = c["passkey"], c["arms"]
+    ph = {n: x["phases"] for n, x in ar.items()}
+    cut = p["phase_cold_cut_pct"]
+    ref = (p["fp16_phases"] or {}).get("answer", {}).get("nll", "-")
+    fmt = lambda d: "/".join("-" if d.get(k) is None else f"{d[k]:g}" for k in PH)
+    print(f"{c['ctx']:>6} {p['depth']:>4} {c['salience']:>5} | {str(p['key_tiers_A']):>9} | "
+          f"{'/'.join(str(ph['A_off'][k]['cold_per_step']) for k in PH):>20} | {fmt(cut['B_on']):>19} | "
+          f"{fmt(cut.get('C_margin', {})):>19} | {ph['A_off']['answer']['key_recall']:>9} | "
+          f"{ph['A_off']['answer']['nll']}/{ph['B_on']['answer']['nll']}/{ph.get('C_margin', {}).get('answer', {}).get('nll', '-')}/{ref} | "
+          f"{'/'.join(str(v) for v in p['onset_stall_ms'].values()):>14} | "
+          f"{c['b_vs_a_speedup_x']}x {c.get('c_vs_a_speedup_x', '-')}x | "
+          f"{'OK' if p['gates_ok'] else {k: v for k, v in p['gates'].items() if v is False}}")
+```
+Read it as: phases are drift / onset (the question) / answer (key digits) / after.
+Prediction: C cut > B cut in drift; both ≈ 0 at onset; answer NLL equal across A/B/C.
+Rows whose gates are not OK are not evidence.
 
 ## Colab T4 real-model A/B (`real_ab.py`)
 Qwen2.5-0.5B, wheelbase off (A) vs on (B) vs plain fp16 (R), salience 0.05/0.10/0.20,
