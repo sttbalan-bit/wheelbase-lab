@@ -105,6 +105,29 @@ there is.
   selection, which overlaps heavily step to step). `real_ab.py` reports
   `cold_reduction_pct` to measure prediction quality directly.
 
+## CPU grid A/B (2026-12-13) — `results/real_ab_cpu.json`
+Qwen2.5-0.5B fp32 on CPU, 4 threads, MuSiQue, 128 teacher-forced steps (8 warmup), 3 repeats.
+
+| ctx | sal | sel/blocks | A ms (±) | B ms (±) | fp16 ms | wake % | cold/step A→B | cold cut | B/A | verdict |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2K | 0.05 | 7/127 | 160.7 (0.5) | 164.2 (5.0) | 156.0 | 97.6 | 1.54→1.32 | 14.3% | 0.978× | tie |
+| 2K | 0.10 | 13/127 | 168.6 (3.7) | 174.5 (6.9) | 156.0 | 100 | 2.35→2.10 | 10.6% | 0.966× | tie |
+| 2K | 0.20 | 26/127 | 169.8 (1.6) | 171.1 (0.5) | 156.0 | 100 | 2.54→2.25 | 11.4% | 0.993× | tie |
+| 4K | 0.05 | 13/255 | 169.2 (4.6) | 173.6 (6.2) | 174.8 | 100 | 2.50→2.27 | 9.2% | 0.975× | tie |
+| 4K | 0.10 | 26/255 | 178.8 (2.9) | 178.4 (1.6) | 174.8 | 100 | 3.62→3.43 | 5.2% | 1.002× | tie |
+| 4K | 0.20 | 51/255 | 181.4 (1.0) | 182.3 (0.8) | 174.8 | 100 | 3.52→3.29 | 6.5% | 0.995× | tie |
+
+- **Shipped rule: no speed-up anywhere** (0.966–1.002×, all ties). Its cold cut is small
+  and *shrinks with context* (10–14% at 2K, 5–9% at 4K), and staging costs about what it saves.
+- **Wakeups are universal:** 98–100% of steps wake cold blocks, 1.5–3.6 per step.
+  More context means more cold wakeups per step.
+- **Quality:** A and B NLL are identical in every cell (prefetch never changes what attention
+  sees, as it should). Tiered NLL is within ~0.03 of fp16.
+- **Side result:** at 4K / sal 0.05, sparse tiered decode (169 ms) is already slightly
+  faster than dense fp16 (175 ms); at 2K it is slower. Sparse attention starts to pay off
+  between 2K and 4K on this CPU.
+- Takeaway: on a real model the shipped prefetch rule is the weak link, which is why arm C exists.
+
 ## Margin next-block predictor (built 2026-12-13) — arm C
 `tools/predictors.py`, a subclass of `TieredComaCache` (coma-kv not changed).
 - **Why the shipped rule misses:** it stages neighbours of the two lowest-id selected

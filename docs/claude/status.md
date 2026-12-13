@@ -47,7 +47,8 @@ code state, or plans** (keep short; move old items to the Done log).
 ## Next steps
 1. Run the scaling-workload sweep on T4 (cell in `workflows.md`) to see if the same
    trend holds, and how much steeper it is on GPU.
-2. Real-model CPU grid with `real_ab.py` (A/B, running 2026-12-13). Then run arm C,
+2. ~~Real-model CPU grid A/B~~ done: all 6 cells tie (B/A 0.966–1.002×), cold cut only
+   5–14% and shrinking with context; NLL A = B. Now running arm C,
    the margin next-block predictor (`tools/predictors.py`; synthetic −33% cold vs
    −13% for the shipped rule), on CPU and T4 (cell in `workflows.md` includes C).
 3. Passkey A/B with arm C (design in `real-model-ab.md`): one unpredictable jump,
