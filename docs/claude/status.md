@@ -80,3 +80,12 @@ code state, or plans** (keep short; move old items to the Done log).
 ## Done log
 - 2026-12-13: repo bootstrapped (CLAUDE.md map, docs/claude, analyzer, README);
   imported the CPU-vs-T4 A/B results from the coma-kv session.
+
+## gysim checks (2026-12-13) — `results/gysim_checks_cpu.json`, `tools/gysim_checks.py`
+- (a) Monitor on vs off: 2.78x slower with it on. A profiler only adds time.
+- (b) Formula vs RTL (K=2/4/8, flush vs hold): as written M/(M+N_rec) is off by 10-25 pts.
+  With the stall term, M/(M+N_rec+D), error 0.3 pts mean / 0.6 max wherever bursts are longer
+  than the pipe. Hold (elastic) pipes recover in 0 cycles, as predicted. Fails when bursts are
+  shorter than the pipe (waits stack: 12-16 cycles vs 4-8 predicted).
+- (c) Cycles per launch on CPU: launch overhead ~0.3 cycles -> batching changes speed <=1.3x
+  (M=1 vs best), nothing beyond M~8. GPU (Colab) untested; that is where it could matter.

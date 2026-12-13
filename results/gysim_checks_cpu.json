@@ -1,0 +1,1191 @@
+{
+  "device": "cpu",
+  "torch": "2.14.1+cpu",
+  "threads": 4,
+  "a_monitor_cost": {
+    "lanes": 4096,
+    "cycles": 1000,
+    "repeats": 5,
+    "off_s": 1.212,
+    "on_s": 3.364,
+    "on_over_off_x": 2.775,
+    "spread_s": {
+      "off": 0.077,
+      "on": 0.203
+    },
+    "times_s": {
+      "off": [
+        1.253,
+        1.212,
+        1.239,
+        1.176,
+        1.206
+      ],
+      "on": [
+        3.413,
+        3.542,
+        3.351,
+        3.339,
+        3.364
+      ]
+    }
+  },
+  "b_formula_vs_rtl": {
+    "cycles": 1200,
+    "lanes": 64,
+    "Ks": [
+      2,
+      4,
+      8
+    ],
+    "summary": {
+      "flush": {
+        "given": {
+          "mean_abs_err_pts": 9.94,
+          "max_abs_err_pts": 36.94
+        },
+        "tweaked": {
+          "mean_abs_err_pts": 0.29,
+          "max_abs_err_pts": 0.63
+        },
+        "worst_rec_meas_by_K": {
+          "2": 2,
+          "4": 12,
+          "8": 16
+        }
+      },
+      "hold": {
+        "given": {
+          "mean_abs_err_pts": 24.81,
+          "max_abs_err_pts": 66.78
+        },
+        "tweaked": {
+          "mean_abs_err_pts": 0.26,
+          "max_abs_err_pts": 0.64
+        },
+        "worst_rec_meas_by_K": {
+          "2": 0,
+          "4": 0,
+          "8": 0
+        }
+      }
+    },
+    "rows": [
+      {
+        "K": 2,
+        "mode": "flush",
+        "ready_high": 4,
+        "stall": 1,
+        "n_rec_pred": 2,
+        "worst_rec_meas": 2,
+        "eta_meas": 40.23,
+        "eta_given_formula": 50.0,
+        "eta_tweaked_formula": 40.0
+      },
+      {
+        "K": 2,
+        "mode": "flush",
+        "ready_high": 4,
+        "stall": 2,
+        "n_rec_pred": 2,
+        "worst_rec_meas": 2,
+        "eta_meas": 33.72,
+        "eta_given_formula": 50.0,
+        "eta_tweaked_formula": 33.33
+      },
+      {
+        "K": 2,
+        "mode": "flush",
+        "ready_high": 4,
+        "stall": 4,
+        "n_rec_pred": 2,
+        "worst_rec_meas": 2,
+        "eta_meas": 25.38,
+        "eta_given_formula": 50.0,
+        "eta_tweaked_formula": 25.0
+      },
+      {
+        "K": 2,
+        "mode": "flush",
+        "ready_high": 4,
+        "stall": 8,
+        "n_rec_pred": 2,
+        "worst_rec_meas": 2,
+        "eta_meas": 17.2,
+        "eta_given_formula": 50.0,
+        "eta_tweaked_formula": 16.67
+      },
+      {
+        "K": 2,
+        "mode": "flush",
+        "ready_high": 8,
+        "stall": 1,
+        "n_rec_pred": 2,
+        "worst_rec_meas": 2,
+        "eta_meas": 66.78,
+        "eta_given_formula": 75.0,
+        "eta_tweaked_formula": 66.67
+      },
+      {
+        "K": 2,
+        "mode": "flush",
+        "ready_high": 8,
+        "stall": 2,
+        "n_rec_pred": 2,
+        "worst_rec_meas": 2,
+        "eta_meas": 60.1,
+        "eta_given_formula": 75.0,
+        "eta_tweaked_formula": 60.0
+      },
+      {
+        "K": 2,
+        "mode": "flush",
+        "ready_high": 8,
+        "stall": 4,
+        "n_rec_pred": 2,
+        "worst_rec_meas": 2,
+        "eta_meas": 50.25,
+        "eta_given_formula": 75.0,
+        "eta_tweaked_formula": 50.0
+      },
+      {
+        "K": 2,
+        "mode": "flush",
+        "ready_high": 8,
+        "stall": 8,
+        "n_rec_pred": 2,
+        "worst_rec_meas": 2,
+        "eta_meas": 38.06,
+        "eta_given_formula": 75.0,
+        "eta_tweaked_formula": 37.5
+      },
+      {
+        "K": 2,
+        "mode": "flush",
+        "ready_high": 16,
+        "stall": 1,
+        "n_rec_pred": 2,
+        "worst_rec_meas": 2,
+        "eta_meas": 82.3,
+        "eta_given_formula": 87.5,
+        "eta_tweaked_formula": 82.35
+      },
+      {
+        "K": 2,
+        "mode": "flush",
+        "ready_high": 16,
+        "stall": 2,
+        "n_rec_pred": 2,
+        "worst_rec_meas": 2,
+        "eta_meas": 77.8,
+        "eta_given_formula": 87.5,
+        "eta_tweaked_formula": 77.78
+      },
+      {
+        "K": 2,
+        "mode": "flush",
+        "ready_high": 16,
+        "stall": 4,
+        "n_rec_pred": 2,
+        "worst_rec_meas": 2,
+        "eta_meas": 70.28,
+        "eta_given_formula": 87.5,
+        "eta_tweaked_formula": 70.0
+      },
+      {
+        "K": 2,
+        "mode": "flush",
+        "ready_high": 16,
+        "stall": 8,
+        "n_rec_pred": 2,
+        "worst_rec_meas": 2,
+        "eta_meas": 58.93,
+        "eta_given_formula": 87.5,
+        "eta_tweaked_formula": 58.33
+      },
+      {
+        "K": 2,
+        "mode": "flush",
+        "ready_high": 32,
+        "stall": 1,
+        "n_rec_pred": 2,
+        "worst_rec_meas": 2,
+        "eta_meas": 90.82,
+        "eta_given_formula": 93.75,
+        "eta_tweaked_formula": 90.91
+      },
+      {
+        "K": 2,
+        "mode": "flush",
+        "ready_high": 32,
+        "stall": 2,
+        "n_rec_pred": 2,
+        "worst_rec_meas": 2,
+        "eta_meas": 88.15,
+        "eta_given_formula": 93.75,
+        "eta_tweaked_formula": 88.24
+      },
+      {
+        "K": 2,
+        "mode": "flush",
+        "ready_high": 32,
+        "stall": 4,
+        "n_rec_pred": 2,
+        "worst_rec_meas": 2,
+        "eta_meas": 83.31,
+        "eta_given_formula": 93.75,
+        "eta_tweaked_formula": 83.33
+      },
+      {
+        "K": 2,
+        "mode": "flush",
+        "ready_high": 32,
+        "stall": 8,
+        "n_rec_pred": 2,
+        "worst_rec_meas": 2,
+        "eta_meas": 75.63,
+        "eta_given_formula": 93.75,
+        "eta_tweaked_formula": 75.0
+      },
+      {
+        "K": 2,
+        "mode": "hold",
+        "ready_high": 4,
+        "stall": 1,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 79.97,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 80.0
+      },
+      {
+        "K": 2,
+        "mode": "hold",
+        "ready_high": 4,
+        "stall": 2,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 66.78,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 66.67
+      },
+      {
+        "K": 2,
+        "mode": "hold",
+        "ready_high": 4,
+        "stall": 4,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 50.08,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 50.0
+      },
+      {
+        "K": 2,
+        "mode": "hold",
+        "ready_high": 4,
+        "stall": 8,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 33.72,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 33.33
+      },
+      {
+        "K": 2,
+        "mode": "hold",
+        "ready_high": 8,
+        "stall": 1,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 88.81,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 88.89
+      },
+      {
+        "K": 2,
+        "mode": "hold",
+        "ready_high": 8,
+        "stall": 2,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 79.97,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 80.0
+      },
+      {
+        "K": 2,
+        "mode": "hold",
+        "ready_high": 8,
+        "stall": 4,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 66.78,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 66.67
+      },
+      {
+        "K": 2,
+        "mode": "hold",
+        "ready_high": 8,
+        "stall": 8,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 50.42,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 50.0
+      },
+      {
+        "K": 2,
+        "mode": "hold",
+        "ready_high": 16,
+        "stall": 1,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 93.99,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 94.12
+      },
+      {
+        "K": 2,
+        "mode": "hold",
+        "ready_high": 16,
+        "stall": 2,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 88.81,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 88.89
+      },
+      {
+        "K": 2,
+        "mode": "hold",
+        "ready_high": 16,
+        "stall": 4,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 80.13,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 80.0
+      },
+      {
+        "K": 2,
+        "mode": "hold",
+        "ready_high": 16,
+        "stall": 8,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 67.11,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 66.67
+      },
+      {
+        "K": 2,
+        "mode": "hold",
+        "ready_high": 32,
+        "stall": 1,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 96.83,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 96.97
+      },
+      {
+        "K": 2,
+        "mode": "hold",
+        "ready_high": 32,
+        "stall": 2,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 93.99,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 94.12
+      },
+      {
+        "K": 2,
+        "mode": "hold",
+        "ready_high": 32,
+        "stall": 4,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 88.81,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 88.89
+      },
+      {
+        "K": 2,
+        "mode": "hold",
+        "ready_high": 32,
+        "stall": 8,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 80.47,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 80.0
+      },
+      {
+        "K": 4,
+        "mode": "flush",
+        "ready_high": 4,
+        "stall": 1,
+        "n_rec_pred": 4,
+        "worst_rec_meas": 5,
+        "eta_meas": 0.5,
+        "eta_given_formula": 0.0,
+        "eta_tweaked_formula": 0.0
+      },
+      {
+        "K": 4,
+        "mode": "flush",
+        "ready_high": 4,
+        "stall": 2,
+        "n_rec_pred": 4,
+        "worst_rec_meas": 6,
+        "eta_meas": 0.5,
+        "eta_given_formula": 0.0,
+        "eta_tweaked_formula": 0.0
+      },
+      {
+        "K": 4,
+        "mode": "flush",
+        "ready_high": 4,
+        "stall": 4,
+        "n_rec_pred": 4,
+        "worst_rec_meas": 8,
+        "eta_meas": 0.5,
+        "eta_given_formula": 0.0,
+        "eta_tweaked_formula": 0.0
+      },
+      {
+        "K": 4,
+        "mode": "flush",
+        "ready_high": 4,
+        "stall": 8,
+        "n_rec_pred": 4,
+        "worst_rec_meas": 12,
+        "eta_meas": 0.5,
+        "eta_given_formula": 0.0,
+        "eta_tweaked_formula": 0.0
+      },
+      {
+        "K": 4,
+        "mode": "flush",
+        "ready_high": 8,
+        "stall": 1,
+        "n_rec_pred": 4,
+        "worst_rec_meas": 4,
+        "eta_meas": 44.57,
+        "eta_given_formula": 50.0,
+        "eta_tweaked_formula": 44.44
+      },
+      {
+        "K": 4,
+        "mode": "flush",
+        "ready_high": 8,
+        "stall": 2,
+        "n_rec_pred": 4,
+        "worst_rec_meas": 4,
+        "eta_meas": 40.23,
+        "eta_given_formula": 50.0,
+        "eta_tweaked_formula": 40.0
+      },
+      {
+        "K": 4,
+        "mode": "flush",
+        "ready_high": 8,
+        "stall": 4,
+        "n_rec_pred": 4,
+        "worst_rec_meas": 4,
+        "eta_meas": 33.56,
+        "eta_given_formula": 50.0,
+        "eta_tweaked_formula": 33.33
+      },
+      {
+        "K": 4,
+        "mode": "flush",
+        "ready_high": 8,
+        "stall": 8,
+        "n_rec_pred": 4,
+        "worst_rec_meas": 4,
+        "eta_meas": 25.54,
+        "eta_given_formula": 50.0,
+        "eta_tweaked_formula": 25.0
+      },
+      {
+        "K": 4,
+        "mode": "flush",
+        "ready_high": 16,
+        "stall": 1,
+        "n_rec_pred": 4,
+        "worst_rec_meas": 4,
+        "eta_meas": 70.62,
+        "eta_given_formula": 75.0,
+        "eta_tweaked_formula": 70.59
+      },
+      {
+        "K": 4,
+        "mode": "flush",
+        "ready_high": 16,
+        "stall": 2,
+        "n_rec_pred": 4,
+        "worst_rec_meas": 4,
+        "eta_meas": 66.61,
+        "eta_given_formula": 75.0,
+        "eta_tweaked_formula": 66.67
+      },
+      {
+        "K": 4,
+        "mode": "flush",
+        "ready_high": 16,
+        "stall": 4,
+        "n_rec_pred": 4,
+        "worst_rec_meas": 4,
+        "eta_meas": 60.27,
+        "eta_given_formula": 75.0,
+        "eta_tweaked_formula": 60.0
+      },
+      {
+        "K": 4,
+        "mode": "flush",
+        "ready_high": 16,
+        "stall": 8,
+        "n_rec_pred": 4,
+        "worst_rec_meas": 4,
+        "eta_meas": 50.58,
+        "eta_given_formula": 75.0,
+        "eta_tweaked_formula": 50.0
+      },
+      {
+        "K": 4,
+        "mode": "flush",
+        "ready_high": 32,
+        "stall": 1,
+        "n_rec_pred": 4,
+        "worst_rec_meas": 4,
+        "eta_meas": 84.64,
+        "eta_given_formula": 87.5,
+        "eta_tweaked_formula": 84.85
+      },
+      {
+        "K": 4,
+        "mode": "flush",
+        "ready_high": 32,
+        "stall": 2,
+        "n_rec_pred": 4,
+        "worst_rec_meas": 4,
+        "eta_meas": 82.3,
+        "eta_given_formula": 87.5,
+        "eta_tweaked_formula": 82.35
+      },
+      {
+        "K": 4,
+        "mode": "flush",
+        "ready_high": 32,
+        "stall": 4,
+        "n_rec_pred": 4,
+        "worst_rec_meas": 4,
+        "eta_meas": 77.63,
+        "eta_given_formula": 87.5,
+        "eta_tweaked_formula": 77.78
+      },
+      {
+        "K": 4,
+        "mode": "flush",
+        "ready_high": 32,
+        "stall": 8,
+        "n_rec_pred": 4,
+        "worst_rec_meas": 4,
+        "eta_meas": 70.62,
+        "eta_given_formula": 87.5,
+        "eta_tweaked_formula": 70.0
+      },
+      {
+        "K": 4,
+        "mode": "hold",
+        "ready_high": 4,
+        "stall": 1,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 79.8,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 80.0
+      },
+      {
+        "K": 4,
+        "mode": "hold",
+        "ready_high": 4,
+        "stall": 2,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 66.61,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 66.67
+      },
+      {
+        "K": 4,
+        "mode": "hold",
+        "ready_high": 4,
+        "stall": 4,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 49.92,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 50.0
+      },
+      {
+        "K": 4,
+        "mode": "hold",
+        "ready_high": 4,
+        "stall": 8,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 33.56,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 33.33
+      },
+      {
+        "K": 4,
+        "mode": "hold",
+        "ready_high": 8,
+        "stall": 1,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 88.65,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 88.89
+      },
+      {
+        "K": 4,
+        "mode": "hold",
+        "ready_high": 8,
+        "stall": 2,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 79.8,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 80.0
+      },
+      {
+        "K": 4,
+        "mode": "hold",
+        "ready_high": 8,
+        "stall": 4,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 66.61,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 66.67
+      },
+      {
+        "K": 4,
+        "mode": "hold",
+        "ready_high": 8,
+        "stall": 8,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 50.25,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 50.0
+      },
+      {
+        "K": 4,
+        "mode": "hold",
+        "ready_high": 16,
+        "stall": 1,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 93.82,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 94.12
+      },
+      {
+        "K": 4,
+        "mode": "hold",
+        "ready_high": 16,
+        "stall": 2,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 88.65,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 88.89
+      },
+      {
+        "K": 4,
+        "mode": "hold",
+        "ready_high": 16,
+        "stall": 4,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 79.97,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 80.0
+      },
+      {
+        "K": 4,
+        "mode": "hold",
+        "ready_high": 16,
+        "stall": 8,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 66.94,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 66.67
+      },
+      {
+        "K": 4,
+        "mode": "hold",
+        "ready_high": 32,
+        "stall": 1,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 96.66,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 96.97
+      },
+      {
+        "K": 4,
+        "mode": "hold",
+        "ready_high": 32,
+        "stall": 2,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 93.82,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 94.12
+      },
+      {
+        "K": 4,
+        "mode": "hold",
+        "ready_high": 32,
+        "stall": 4,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 88.65,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 88.89
+      },
+      {
+        "K": 4,
+        "mode": "hold",
+        "ready_high": 32,
+        "stall": 8,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 80.3,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 80.0
+      },
+      {
+        "K": 8,
+        "mode": "flush",
+        "ready_high": 4,
+        "stall": 1,
+        "n_rec_pred": 8,
+        "worst_rec_meas": 5,
+        "eta_meas": 0.17,
+        "eta_given_formula": 0.0,
+        "eta_tweaked_formula": 0.0
+      },
+      {
+        "K": 8,
+        "mode": "flush",
+        "ready_high": 4,
+        "stall": 2,
+        "n_rec_pred": 8,
+        "worst_rec_meas": 6,
+        "eta_meas": 0.17,
+        "eta_given_formula": 0.0,
+        "eta_tweaked_formula": 0.0
+      },
+      {
+        "K": 8,
+        "mode": "flush",
+        "ready_high": 4,
+        "stall": 4,
+        "n_rec_pred": 8,
+        "worst_rec_meas": 8,
+        "eta_meas": 0.17,
+        "eta_given_formula": 0.0,
+        "eta_tweaked_formula": 0.0
+      },
+      {
+        "K": 8,
+        "mode": "flush",
+        "ready_high": 4,
+        "stall": 8,
+        "n_rec_pred": 8,
+        "worst_rec_meas": 12,
+        "eta_meas": 0.17,
+        "eta_given_formula": 0.0,
+        "eta_tweaked_formula": 0.0
+      },
+      {
+        "K": 8,
+        "mode": "flush",
+        "ready_high": 8,
+        "stall": 1,
+        "n_rec_pred": 8,
+        "worst_rec_meas": 9,
+        "eta_meas": 0.5,
+        "eta_given_formula": 0.0,
+        "eta_tweaked_formula": 0.0
+      },
+      {
+        "K": 8,
+        "mode": "flush",
+        "ready_high": 8,
+        "stall": 2,
+        "n_rec_pred": 8,
+        "worst_rec_meas": 10,
+        "eta_meas": 0.5,
+        "eta_given_formula": 0.0,
+        "eta_tweaked_formula": 0.0
+      },
+      {
+        "K": 8,
+        "mode": "flush",
+        "ready_high": 8,
+        "stall": 4,
+        "n_rec_pred": 8,
+        "worst_rec_meas": 12,
+        "eta_meas": 0.5,
+        "eta_given_formula": 0.0,
+        "eta_tweaked_formula": 0.0
+      },
+      {
+        "K": 8,
+        "mode": "flush",
+        "ready_high": 8,
+        "stall": 8,
+        "n_rec_pred": 8,
+        "worst_rec_meas": 16,
+        "eta_meas": 0.5,
+        "eta_given_formula": 0.0,
+        "eta_tweaked_formula": 0.0
+      },
+      {
+        "K": 8,
+        "mode": "flush",
+        "ready_high": 16,
+        "stall": 1,
+        "n_rec_pred": 8,
+        "worst_rec_meas": 8,
+        "eta_meas": 47.25,
+        "eta_given_formula": 50.0,
+        "eta_tweaked_formula": 47.06
+      },
+      {
+        "K": 8,
+        "mode": "flush",
+        "ready_high": 16,
+        "stall": 2,
+        "n_rec_pred": 8,
+        "worst_rec_meas": 8,
+        "eta_meas": 44.57,
+        "eta_given_formula": 50.0,
+        "eta_tweaked_formula": 44.44
+      },
+      {
+        "K": 8,
+        "mode": "flush",
+        "ready_high": 16,
+        "stall": 4,
+        "n_rec_pred": 8,
+        "worst_rec_meas": 8,
+        "eta_meas": 40.23,
+        "eta_given_formula": 50.0,
+        "eta_tweaked_formula": 40.0
+      },
+      {
+        "K": 8,
+        "mode": "flush",
+        "ready_high": 16,
+        "stall": 8,
+        "n_rec_pred": 8,
+        "worst_rec_meas": 8,
+        "eta_meas": 33.89,
+        "eta_given_formula": 50.0,
+        "eta_tweaked_formula": 33.33
+      },
+      {
+        "K": 8,
+        "mode": "flush",
+        "ready_high": 32,
+        "stall": 1,
+        "n_rec_pred": 8,
+        "worst_rec_meas": 8,
+        "eta_meas": 72.62,
+        "eta_given_formula": 75.0,
+        "eta_tweaked_formula": 72.73
+      },
+      {
+        "K": 8,
+        "mode": "flush",
+        "ready_high": 32,
+        "stall": 2,
+        "n_rec_pred": 8,
+        "worst_rec_meas": 8,
+        "eta_meas": 70.62,
+        "eta_given_formula": 75.0,
+        "eta_tweaked_formula": 70.59
+      },
+      {
+        "K": 8,
+        "mode": "flush",
+        "ready_high": 32,
+        "stall": 4,
+        "n_rec_pred": 8,
+        "worst_rec_meas": 8,
+        "eta_meas": 66.61,
+        "eta_given_formula": 75.0,
+        "eta_tweaked_formula": 66.67
+      },
+      {
+        "K": 8,
+        "mode": "flush",
+        "ready_high": 32,
+        "stall": 8,
+        "n_rec_pred": 8,
+        "worst_rec_meas": 8,
+        "eta_meas": 60.6,
+        "eta_given_formula": 75.0,
+        "eta_tweaked_formula": 60.0
+      },
+      {
+        "K": 8,
+        "mode": "hold",
+        "ready_high": 4,
+        "stall": 1,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 79.47,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 80.0
+      },
+      {
+        "K": 8,
+        "mode": "hold",
+        "ready_high": 4,
+        "stall": 2,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 66.28,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 66.67
+      },
+      {
+        "K": 8,
+        "mode": "hold",
+        "ready_high": 4,
+        "stall": 4,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 49.58,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 50.0
+      },
+      {
+        "K": 8,
+        "mode": "hold",
+        "ready_high": 4,
+        "stall": 8,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 33.22,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 33.33
+      },
+      {
+        "K": 8,
+        "mode": "hold",
+        "ready_high": 8,
+        "stall": 1,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 88.31,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 88.89
+      },
+      {
+        "K": 8,
+        "mode": "hold",
+        "ready_high": 8,
+        "stall": 2,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 79.47,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 80.0
+      },
+      {
+        "K": 8,
+        "mode": "hold",
+        "ready_high": 8,
+        "stall": 4,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 66.28,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 66.67
+      },
+      {
+        "K": 8,
+        "mode": "hold",
+        "ready_high": 8,
+        "stall": 8,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 49.92,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 50.0
+      },
+      {
+        "K": 8,
+        "mode": "hold",
+        "ready_high": 16,
+        "stall": 1,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 93.49,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 94.12
+      },
+      {
+        "K": 8,
+        "mode": "hold",
+        "ready_high": 16,
+        "stall": 2,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 88.31,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 88.89
+      },
+      {
+        "K": 8,
+        "mode": "hold",
+        "ready_high": 16,
+        "stall": 4,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 79.63,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 80.0
+      },
+      {
+        "K": 8,
+        "mode": "hold",
+        "ready_high": 16,
+        "stall": 8,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 66.61,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 66.67
+      },
+      {
+        "K": 8,
+        "mode": "hold",
+        "ready_high": 32,
+        "stall": 1,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 96.33,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 96.97
+      },
+      {
+        "K": 8,
+        "mode": "hold",
+        "ready_high": 32,
+        "stall": 2,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 93.49,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 94.12
+      },
+      {
+        "K": 8,
+        "mode": "hold",
+        "ready_high": 32,
+        "stall": 4,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 88.31,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 88.89
+      },
+      {
+        "K": 8,
+        "mode": "hold",
+        "ready_high": 32,
+        "stall": 8,
+        "n_rec_pred": 0,
+        "worst_rec_meas": 0,
+        "eta_meas": 79.97,
+        "eta_given_formula": 100.0,
+        "eta_tweaked_formula": 80.0
+      }
+    ]
+  },
+  "c_harness_m_sweep": {
+    "lanes": 16384,
+    "cycles": 4096,
+    "repeats": 3,
+    "fit_Ms": [
+      1,
+      2,
+      8,
+      64,
+      512
+    ],
+    "test_Ms": [
+      16,
+      256,
+      4096
+    ],
+    "us_per_cycle": {
+      "1": 1386.37,
+      "2": 1185.68,
+      "8": 1037.9,
+      "16": 1042.49,
+      "64": 1060.45,
+      "256": 1055.24,
+      "512": 1096.22,
+      "4096": 1102.67
+    },
+    "fit": {
+      "steady_us_per_cycle": 1047.824,
+      "launch_overhead_us": 321.14,
+      "n_rec_cycles": 0.31
+    },
+    "eta_pct_by_M": {
+      "1": 76.5,
+      "2": 86.7,
+      "8": 96.3,
+      "16": 98.1,
+      "64": 99.5,
+      "256": 99.9,
+      "512": 99.9,
+      "4096": 100.0
+    },
+    "held_out": {
+      "16": {
+        "pred_us": 1067.9,
+        "meas_us": 1042.49,
+        "err_pct": -2.4
+      },
+      "256": {
+        "pred_us": 1049.08,
+        "meas_us": 1055.24,
+        "err_pct": 0.6
+      },
+      "4096": {
+        "pred_us": 1047.9,
+        "meas_us": 1102.67,
+        "err_pct": 5.0
+      }
+    }
+  }
+}
