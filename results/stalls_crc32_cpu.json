@@ -61,15 +61,17 @@
       "n_rec": 0.09315058011210789,
       "residual_pct": 2.0253113253435635,
       "responds_to_m": true,
-      "recommended_m": 1,
+      "recommended_m": null,
       "holdout_err_pct": 6.23840573104689,
-      "pred_whole_x": 0.9931496087080304,
-      "status": "verified"
+      "pred_whole_x": null,
+      "status": "verified",
+      "current_m": 65,
+      "already_batched": true
     }
   },
   "warnings": [],
   "verdict": [
     "Biggest stall: synth (71.3%, ceiling 3.51x).",
-    "Batching sim: predicted 0.99x whole-test, held-out error 6.2% (verified)."
+    "Batching sim: already at/above recommended M (65), no gain (verified)."
   ]
 }

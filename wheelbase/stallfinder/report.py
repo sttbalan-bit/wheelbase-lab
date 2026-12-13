@@ -23,12 +23,17 @@ def _loop_report(name, fit_in, warm_loops, warm_total, warnings):
         out["status"] = "withheld"
     else:
         out["status"] = "verified" if out["holdout_err_pct"] is not None else "unverified"
+    lp = warm_loops.get(name)
+    out["current_m"] = lp["m"] if lp else None
     if out["status"] in ("verified", "unverified"):  # no recommendation otherwise
-        out["recommended_m"] = rec = recommend_m(fit["n_rec"])
-        lp = warm_loops.get(name)
-        if lp:
-            out["pred_whole_x"] = amdahl(warm_total, lp["seconds"],
-                                         lp["cycles"] * predict_per_cycle(fit["c"], fit["s"], rec))
+        rec = recommend_m(fit["n_rec"])
+        if lp and rec <= lp["m"]:
+            out["already_batched"] = True  # un-batching never helps: no recommendation
+        else:
+            out["recommended_m"] = rec
+            if lp:  # model vs model, so loop seconds are consistent with the fit
+                f = lambda m: lp["cycles"] * predict_per_cycle(fit["c"], fit["s"], m)
+                out["pred_whole_x"] = amdahl(warm_total, f(lp["m"]), f(rec))
     return out
 
 
@@ -72,7 +77,10 @@ def summarize(warm, cold=None, sweep=None):
         verdict.append(f"Biggest stall: {top1} ({stages[top1]['share_pct']:.1f}%, "
                        f"ceiling {stages[top1]['fix_ceiling_x']:.2f}x).")
     for n, l in loops.items():
-        if l["status"] in ("verified", "unverified"):
+        if l.get("already_batched"):
+            verdict.append(f"Batching {n}: already at/above recommended M ({l['current_m']}), "
+                           f"no gain ({l['status']}).")
+        elif l["status"] in ("verified", "unverified"):
             e = l["holdout_err_pct"]
             x = l["pred_whole_x"]
             verdict.append(f"Batching {n}: predicted {'n/a' if x is None else f'{x:.2f}'}x whole-test, "
@@ -90,7 +98,7 @@ def to_markdown(summary):
     t = summary["total"]
     lines = ["# Stall finder report", "", *summary["verdict"], "",
              f"Warm total {t['warm_s']:.3f} s, unstaged {t['unstaged_pct']:.1f}%, "
-             f"timer overhead {t['overhead_s']:.4f} s", "",
+             f"timer overhead {t['overhead_s'] * 1e6:.1f} us", "",
              "| stage | warm median s | spread s | share % | cold s | one-time s | flags |",
              "|---|---|---|---|---|---|---|"]
     f = lambda v: "-" if v is None else f"{v:.3f}"

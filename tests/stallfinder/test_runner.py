@@ -63,3 +63,10 @@ def test_temp_files_not_in_system_temp(tmp_path, monkeypatch):
 def test_unknown_loop_name_is_value_error(tmp_path):
     with pytest.raises(ValueError, match="loop 'nope' not found.*sim"):
         run(TOY, [], repeats=2, sweep_m=[1, 4], loop="nope", out=str(tmp_path / "r.json"))
+
+
+def test_main_without_session_is_value_error(tmp_path):
+    s = tmp_path / "nosess.py"
+    s.write_text("def main(argv):\n    pass\n")
+    with pytest.raises(ValueError, match="opened no sf.session"):
+        run(str(s), [], out=str(tmp_path / "o.json"))

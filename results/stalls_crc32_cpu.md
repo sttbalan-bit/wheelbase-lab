@@ -1,9 +1,9 @@
 # Stall finder report
 
 Biggest stall: synth (71.3%, ceiling 3.51x).
-Batching sim: predicted 0.99x whole-test, held-out error 6.2% (verified).
+Batching sim: already at/above recommended M (65), no gain (verified).
 
-Warm total 0.798 s, unstaged -0.3%, timer overhead 0.0000 s
+Warm total 0.798 s, unstaged -0.3%, timer overhead 2.5 us
 
 | stage | warm median s | spread s | share % | cold s | one-time s | flags |
 |---|---|---|---|---|---|---|
@@ -12,5 +12,5 @@ Warm total 0.798 s, unstaged -0.3%, timer overhead 0.0000 s
 | sim | 0.202 | 0.009 | 25.2 | 0.222 | 0.020 |  |
 | synth | 0.571 | 0.177 | 71.3 | 3.015 | 2.445 |  |
 
-Loop sim: status verified, c=0.002913, s=0.0002714, residual 2.0%, recommended M 1
+Loop sim: status verified, c=0.002913, s=0.0002714, residual 2.0%
 

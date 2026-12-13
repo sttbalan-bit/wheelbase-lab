@@ -15,8 +15,8 @@ def selfcheck() -> dict:
 
     r = run(_TOY, [], repeats=3, sweep_m=[1, 4, 16], holdout=64, loop="sim")
     lp = r["loops"]["sim"]
-    fit_ok = abs(lp["n_rec"] / 4.0 - 1) <= 0.10
-    holdout_ok = abs(lp["holdout_err_pct"]) <= 5
+    fit_ok = lp["n_rec"] is not None and abs(lp["n_rec"] / 4.0 - 1) <= 0.10
+    holdout_ok = lp["holdout_err_pct"] is not None and abs(lp["holdout_err_pct"]) <= 5
     st = r["stages"]["setup"]
     trap_ok = st["one_time_s"] > 0.015 and st["warm_median_s"] < 0.01 and lp["status"] == "verified"
 

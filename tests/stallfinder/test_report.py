@@ -95,3 +95,20 @@ def test_no_recommendation_for_blocked_statuses():
         assert l["status"] == status and l["recommended_m"] is None and l["pred_whole_x"] is None
         assert s["verdict"][1] == f"Batching L: no recommendation ({status})."
         assert "recommended M" not in to_markdown(s)
+
+
+def test_batching_line_predicted_x_and_already_batched():
+    x = _loop_summary()["loops"]["L"]["pred_whole_x"]  # m=1: model 5.0 s -> 100*(0.01+0.04/36) s
+    assert x == pytest.approx(9 / (9 - 5.0 + 100 * (0.01 + 0.04 / 36)), rel=1e-3)
+    loops = {"L": {"cycles": 100, "m": 64, "seconds": 1.0}}
+    sw = {"L": {"per_cycle_s": {1: 0.05, 2: 0.03, 4: 0.02}, "holdout_m": 8,
+                "holdout_s": 0.015, "digests": {1: "x"}}}
+    s = summarize([run(wall=9.0, loops=loops)], sweep=sw)
+    l = s["loops"]["L"]
+    assert l["recommended_m"] is None and l["pred_whole_x"] is None and l["already_batched"]
+    assert s["verdict"][1] == "Batching L: already at/above recommended M (64), no gain (verified)."
+    assert ", recommended M" not in to_markdown(s)
+
+
+def test_overhead_in_microseconds():
+    assert "timer overhead 1000.0 us" in to_markdown(summarize([run()]))

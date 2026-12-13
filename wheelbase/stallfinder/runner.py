@@ -43,7 +43,10 @@ def run(script, args, repeats=5, sweep_m=None, holdout=None, loop=None,
         raise ValueError("holdout must not be one of sweep_m")
     tmp = Path(out).parent if out else Path(_ROOT) / "build" / "stallfinder"
     tmp.mkdir(parents=True, exist_ok=True)
-    cold = _spawn(python, script, args, 1, False, tmp)[0]
+    cold = _spawn(python, script, args, 1, False, tmp)
+    if not cold:
+        raise ValueError(f"{script}: main() opened no sf.session")
+    cold = cold[0]
     warm = _spawn(python, script, args, max(1, repeats - 1), True, tmp)
     sweep = None
     if sweep_m:

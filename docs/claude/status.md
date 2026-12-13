@@ -16,7 +16,7 @@ code state, or plans** (keep short; move old items to the Done log).
 ## Stall finder (2026-12-13)
 - `wheelbase.stallfinder` integrated: `examples/gysim_crc32_stalls.py`, `tools/real_ab.py --stalls`.
 - CPU crc32 (4096 lanes): synth 71% of warm time (cold 3.0 s, one-time 2.4 s), sim 25%;
-  loop sim "verified" (c=0.0029, s=0.00027, M=1 recommended), whole-test batching gain 0.99x.
+  loop sim "verified" (c=0.0029, s=0.00027); already batched (M=65 >= recommended M 1), so no batching gain.
   `results/stalls_crc32_cpu.{json,md}`. Next: run the Colab cell (workflows.md) for T4.
 
 ## Accelerator research (2026-12-13)
