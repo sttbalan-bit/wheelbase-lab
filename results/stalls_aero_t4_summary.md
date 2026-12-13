@@ -14,3 +14,14 @@ Bugs found by this run and fixed: recommended M not capped at the loop's cycles;
 computed model-vs-model went negative when the model overshot the measured loop time (now the
 measured loop seconds are scaled by the model ratio). Corrected numbers computed by hand from the
 printed c, s and loop seconds; confirm with a re-run.
+
+## Re-run after the report fixes (user run)
+- 48x128: verified, rec M 16 (all cases), predicted 11.96x whole-test, held-out 1.0%.
+- 192x512: verified, rec M 2, predicted 1.06x, held-out 1.3%.
+- Measured curve (tools/aero_u_fit.py, 48 cases, 150 steps), ms per case:
+  M1 129.1, M2 64.1, M3 43.8, M4 32.5, M6 21.4, M8 16.2, M12 10.8, M16 9.0, M24 8.7, M48 8.5.
+  Pure 1/M (launch-bound) up to M~12-16, then flat: the GPU saturates (a knee, not a U).
+  Measured gain M16 vs M1 14.3x (prediction 11.96x: conservative); best measured M48 15.3x.
+- Formula: 2-term fit on M = 1, 2, 16 predicts held-out M 3-12 within 5%, but misses M24/M48 by
+  -31%/-61% (extrapolating past the swept range). The k*M fit goes negative-c here (rejected by the
+  tool's c > 0 rule). Rule added: recommended M is capped at the largest measured M.

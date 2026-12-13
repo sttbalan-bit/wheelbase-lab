@@ -132,3 +132,5 @@ batching all 16 angles predicted ~10.8x; 192x512 N_rec 0.12, 1.06x. Report bugs 
 cycles; gain scales measured loop seconds by the model ratio; ceiling >100x printed as ">100x").
 T4 after GPU stimulus/checker fixes: Hamming 64K 14.18 -> 1.15 s (12.3x), scrambler 64K 1.85 -> 0.62 s
 (2.98x). Synth is now the biggest stall in every comms test (39-74%); next target: cache synth output.
+T4 airflow re-run: 48x128 measured 14.3x at M16 (predicted 11.96x, verified), knee then flat (M48 15.3x);
+fit fails only when extrapolated past swept M -> rec M now capped at the largest measured M.

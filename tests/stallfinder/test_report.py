@@ -144,3 +144,12 @@ def test_launch_bound_gpu_caps_m_at_cycles_and_gain_is_positive():
 def test_huge_ceiling_is_capped_in_verdict():
     s = summarize([run(a=9.0, wall=9.0)])
     assert s["verdict"][0].endswith("ceiling >100x).")
+
+
+def test_recommended_m_never_past_largest_measured_m():
+    c, sc = 0.0007, 0.13  # launch-bound: 9*n_rec would be ~1700
+    loops = {"L": {"cycles": 4800, "m": 1, "seconds": 4800 * (c + sc)}}
+    sw = {"L": {"per_cycle_s": {m: c + sc / m for m in (1, 2, 16)}, "holdout_m": 8,
+                "holdout_s": c + sc / 8, "digests": {1: "x"}}}
+    l = summarize([run(wall=700.0, loops=loops)], sweep=sw)["loops"]["L"]
+    assert l["recommended_m"] == 16

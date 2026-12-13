@@ -27,6 +27,9 @@ def _loop_report(name, fit_in, warm_loops, warm_total, warnings):
     out["current_m"] = lp["m"] if lp else None
     if out["status"] in ("verified", "unverified"):  # no recommendation otherwise
         rec = recommend_m(fit["n_rec"], fit["s"], fit["k"])
+        # never extrapolate past the largest measured M (T4 airflow: the fit held within 5% up to
+        # the swept M, then missed by 31-61% where the GPU saturated)
+        rec = min(rec, max([*fit_in["per_cycle_s"], fit_in.get("holdout_m") or 0]))
         if lp:
             rec = min(rec, lp["cycles"])  # cannot batch more cycles than the loop has
         # with k = 0 un-batching never helps; with k > 0 a smaller M can be faster
