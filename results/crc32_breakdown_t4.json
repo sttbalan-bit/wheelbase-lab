@@ -1,0 +1,8 @@
+{"device": "cuda (T4, Colab)", "source": "pasted Colab output 2026-12-13", "synth_compile_s": 78.01, "first_run_jit_s": 6.03,
+ "cases": {
+  "4096": {"us_per_cycle": {"1": 1909.76, "4": 679.40, "16": 457.01, "65": 369.14}, "fit_c_us": 326.08, "fit_s_us": 1575.57, "n_rec": 4.83,
+           "pred_65_us": 350.32, "meas_65_us": 369.14, "whole_test_s": 0.677, "shares_pct": {"fixed": 93.7, "sim": 3.5, "checker": 2.8},
+           "whole_M1_over_M65": {"pred": 1.149, "meas": 0.531, "err_pct": 116.3, "note": "confounded: M=65 measured cold first, M=1 warm last"}},
+  "262144": {"us_per_cycle": {"1": 4965.09, "4": 4255.19, "16": 4158.33, "65": 4099.90}, "fit_c_us": 4072.3, "fit_s_us": 885.11, "n_rec": 0.22,
+           "pred_65_us": 4085.92, "meas_65_us": 4099.9, "whole_test_s": 2.239, "shares_pct": {"fixed": 29.4, "sim": 11.9, "checker": 58.7},
+           "whole_M1_over_M65": {"pred": 1.025, "meas": 0.834, "err_pct": 23.0, "note": "same confound"}}}}

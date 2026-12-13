@@ -61,3 +61,17 @@ Pick one end-to-end test (`examples/crc32_fuzz.py` on T4). Time its three terms 
 (fixed / sim / checker). Predict the whole-test gain from batching = Amdahl over the sim
 term, then measure. Pass: within 15%. This is the honest test of "can the theory change
 the course of a real test".
+
+## Step 3 result: crc32_fuzz on T4 (2026-12-13) — `results/crc32_breakdown_t4.json`
+- **Sim term: formula holds.** Held-out M=65 predicted within 5% (350 vs 369 us; 4086 vs
+  4100 us). N_rec = 4.8 at 4096 lanes (batching matters), 0.2 at 262k lanes (it doesn't).
+- **Whole test: the sim term is tiny.** 4096 lanes: setup 94% / sim 3.5% / checker 2.8% of
+  0.68 s. 262k lanes: setup 29% / sim 12% / checker 59% of 2.24 s. Plus a one-time 78 s
+  synthesis and 6 s JIT per fresh run. Batching can change at most ~3-12% of one test and
+  ~0.03% of a cold script run.
+- **Whole-test ratio check: inconclusive (my cell's fault).** M=65 was timed cold (first,
+  graph capture) and M=1 warm (last), so M=1 came out *faster* (0.53x). Order confound, not
+  a formula result. Fix if needed: fresh process per arm, alternating order.
+- **Conclusion:** the formula correctly says batching won't change the course of this test.
+  What would: caching synthesis (78 s), JIT warm-up (6 s), and the checker (59% at 262k).
+  That points the design at a whole-test stall finder, not a sim-loop tuner.
