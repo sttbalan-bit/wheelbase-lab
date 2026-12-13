@@ -100,3 +100,16 @@ code state, or plans** (keep short; move old items to the Done log).
   on 5 M values, predicted the 3 held-out M within 2.6-4.9%. Rule: M >= ~10 x N_rec (~45-64)
   gets >= 90% of the gain. This is a real, predicted test speed-up: from batching, not from the
   profiler. Likely the gysim/Colab speed-up the user saw (fast seed replay = bigger M).
+
+## 2026-12-13: stall finder on new test types (CPU)
+| test | biggest stall | batching verdict |
+|---|---|---|
+| gysim crc32 | synth 70% | already batched (M=65), no gain, verified |
+| gysim Hamming(7,4)x8 decoder | synth 45% | sim time does not respond to M |
+| gysim 802.11 scrambler | synth 61% | already batched (M=129), no gain, verified |
+| gysim 8-tap FIR | sim 51% | sim time does not respond to M |
+| airflow LBM, NACA 0012, 16 angles | solve 100% | unsafe: fit fails (residual 19%, held-out -36%) |
+Airflow on CPU is U-shaped in M (ms/case: M1 153, M2 98, M4 83, M8 95, M16 126): batching helps to M=4
+(1.85x) then cache pressure hurts; the formula assumes constant per-case work, so the tool rightly refuses.
+Known quirk: a stage at ~100% share prints a huge ceiling (1/(1-share)); cosmetic.
+T4 cells: workflows.md "gysim communication blocks" and "airflow test". Not yet run.

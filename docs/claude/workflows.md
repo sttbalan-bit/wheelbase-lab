@@ -369,3 +369,23 @@ for block in ("hamming", "scrambler", "fir"):
         print(f"===== {block} {lanes} lanes"); print(open(f"/content/wheelbase-lab/{out[:-5]}.md").read())
 ```
 Paste back the six printed reports. CPU runs: `results/stalls_{hamming,scrambler,fir}_cpu.md`.
+
+## Colab T4: stall finder on the airflow test (2D lattice-Boltzmann, NACA 0012)
+```python
+# ── stall finder: airflow LBM (T4) ──
+from google.colab import userdata
+import os, subprocess, sys
+T = userdata.get("GITHUB_TOKEN"); os.chdir("/content")
+os.system(f"rm -rf wheelbase-lab; git clone -q -b stall-finder https://{T}@github.com/sttbalan-bit/wheelbase-lab.git")
+os.system("pip -q install -e /content/wheelbase-lab"); os.system("nvidia-smi -L")
+W = "/content/wheelbase-lab"
+print(subprocess.run([sys.executable, "examples/aero_lbm_stalls.py", "--self-check", "--device", "cuda"],
+                     cwd=W, capture_output=True, text=True).stdout[-800:])
+for H, Wd in ((48, 128), (192, 512)):
+    out = f"results/stalls_aero_t4_{H}x{Wd}.json"
+    subprocess.run([sys.executable, "-m", "wheelbase.stallfinder", "run", "examples/aero_lbm_stalls.py",
+        "--repeats", "5", "--sweep-m", "1", "2", "16", "--holdout", "4", "--loop", "solve", "--out", out,
+        "--", "--H", str(H), "--W", str(Wd), "--device", "cuda"], cwd=W)
+    print(f"===== grid {H}x{Wd}"); print(open(f"{W}/{out[:-5]}.md").read())
+```
+Paste back the self-check line and both reports. Batching = M angle cases per tensor; current M = 1.

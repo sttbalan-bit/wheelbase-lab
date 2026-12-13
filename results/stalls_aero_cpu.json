@@ -1,0 +1,54 @@
+{
+  "stages": {
+    "checker": {
+      "cold_s": 0.0005236999995759106,
+      "warm_median_s": 0.0002084500001728884,
+      "spread_s": 9.890000001178123e-05,
+      "one_time_s": 0.00031524999940302223,
+      "count": 1,
+      "flags": [],
+      "share_pct": 0.002346438504812557,
+      "fix_ceiling_x": 1.0000234645775998
+    },
+    "solve": {
+      "cold_s": 8.94935710000027,
+      "warm_median_s": 8.883467799999835,
+      "spread_s": 0.8863053000004584,
+      "one_time_s": 0.06588930000043547,
+      "count": 1,
+      "flags": [],
+      "share_pct": 99.99765356149518,
+      "fix_ceiling_x": 25825.034299248873
+    }
+  },
+  "total": {
+    "warm_s": 8.883811799999876,
+    "cold_s": 8.950017300000582,
+    "unstaged_pct": 0.0015258089986563165,
+    "overhead_s": 2.5499998628220055e-06
+  },
+  "ranking": [
+    "solve",
+    "checker"
+  ],
+  "ties": [],
+  "loops": {
+    "solve": {
+      "c": 0.4601306976423833,
+      "s": 0.05650009452659283,
+      "n_rec": 0.12279140430335968,
+      "residual_pct": 18.7321762899878,
+      "responds_to_m": true,
+      "recommended_m": null,
+      "holdout_err_pct": -35.756987482590866,
+      "pred_whole_x": null,
+      "status": "unsafe",
+      "current_m": 1
+    }
+  },
+  "warnings": [],
+  "verdict": [
+    "Biggest stall: solve (100.0%, ceiling 25825.03x).",
+    "Batching solve: no recommendation (unsafe)."
+  ]
+}
