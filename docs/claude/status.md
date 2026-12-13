@@ -134,3 +134,8 @@ T4 after GPU stimulus/checker fixes: Hamming 64K 14.18 -> 1.15 s (12.3x), scramb
 (2.98x). Synth is now the biggest stall in every comms test (39-74%); next target: cache synth output.
 T4 airflow re-run: 48x128 measured 14.3x at M16 (predicted 11.96x, verified), knee then flat (M48 15.3x);
 fit fails only when extrapolated past swept M -> rec M now capped at the largest measured M.
+Skid buffer (user's Doppler wheelbase design, examples/gysim_skid_stalls.py, results/skid_research_cpu.json):
+horizon ceil((L-1)*2^16/step) exact on 2048/2048 lags for L = 4, 8, 16, 32; every signal matches a
+Python reference; two DUT mutants caught. 60-word burst at 50% lag: no buffer 119 cycles, L4 114,
+L8 106, L16 90, L32 60. Streaming throughput 0.745 for all L (buffer delays the stall, no throughput).
+Stall finder CPU: sim 60%, baseline sim 35%, checker 5%; already batched, no gain (verified).
