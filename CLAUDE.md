@@ -32,6 +32,7 @@ the cross-test method, the A/B analyzer, and the results — not the COMA-KV eng
 | Accelerator experiments, evidence, regime, tuning plan  | `docs/claude/experiments.md`  |
 | Real-model long-context A/B design (wall-clock tok/s)   | `docs/claude/real-model-ab.md`|
 | Evidence plan: formula as a test-speed predictor (gysim) | `docs/claude/evidence-plan.md`|
+| Stall finder (stage timer: where a test's time goes)    | `docs/superpowers/specs/2026-12-13-stall-finder-design.md`, `docs/superpowers/plans/2026-12-13-stall-finder.md`, Colab cell in `workflows.md` |
 | The pitch / headline numbers                            | `README.md`                   |
 
 ## Hard rules (always apply)

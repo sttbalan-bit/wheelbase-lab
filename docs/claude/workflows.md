@@ -325,3 +325,26 @@ print(subprocess.run([sys.executable, "/content/wheelbase-lab/tools/gysim_checks
 If wheelbase-lab won't clone with the token, upload `tools/gysim_checks.py` to /content and
 run it from there. Read: `n_rec_cycles` = launch cost in cycles; if it is large (>> 1),
 batching (bigger M) speeds GPU tests by about (1 + n_rec)/(1 + n_rec/M).
+
+## Colab T4: stall finder on gysim crc32 (where does the test time go?)
+```python
+# ── stall finder: gysim crc32 (T4) ──
+from google.colab import userdata
+import os, subprocess, sys
+T = userdata.get("GITHUB_TOKEN"); os.chdir("/content")
+for r in ("gpu-yosys-sim", "wheelbase-lab"):
+    os.system(f"rm -rf {r}; git clone -q https://{T}@github.com/sttbalan-bit/{r}.git")
+os.system("pip -q install -e /content/gpu-yosys-sim -e /content/wheelbase-lab --no-deps yowasp-yosys")
+os.system("nvidia-smi -L")
+for lanes in (4096, 262144):
+    out = f"results/stalls_crc32_t4_{lanes}.json"
+    subprocess.run([sys.executable, "-m", "wheelbase.stallfinder", "run", "examples/gysim_crc32_stalls.py",
+        "--repeats", "5", "--sweep-m", "1", "4", "16", "--holdout", "65", "--loop", "sim", "--out", out,
+        "--", "--lanes", str(lanes), "--device", "cuda"], cwd="/content/wheelbase-lab")
+    print(open(f"/content/wheelbase-lab/{out[:-5]}.md").read())
+```
+Expected on T4 (`results/crc32_breakdown_t4.json`): 4096 lanes loop "verified", N_rec ~4.8,
+whole-test predicted gain small (sim ~3.5% share). CPU run: `results/stalls_crc32_cpu.md`.
+Local: `E:\\gpu-yosys-sim\\.venv\\Scripts\\python.exe -m wheelbase.stallfinder run examples/gysim_crc32_stalls.py ...`
+(venv has `pip install -e E:\\wheelbase-lab --no-deps`; set `YOWASP_CACHE_DIR=D:\\re-suite\\cache\\YoWASP`).
+Real-model: `python tools/real_ab.py --self-check --stalls` also writes `<out>_stalls.json`.

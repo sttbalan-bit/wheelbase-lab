@@ -92,6 +92,7 @@ def main():
     ap.add_argument("--no-ref", action="store_true", help="skip the fp16 reference arm")
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--self-check", action="store_true")
+    ap.add_argument("--stalls", action="store_true", help="time prefill/fill/decode/nll stages (stall finder), saved as <out>_stalls.json")
     ap.add_argument("--out", default="results/real_ab_cpu.json")
     a = ap.parse_args()
     if a.self_check:
@@ -118,6 +119,14 @@ def main():
     cfg = model.config
     head_dim = getattr(cfg, "head_dim", None) or cfg.hidden_size // cfg.num_attention_heads
     sync = (lambda: torch.cuda.synchronize()) if a.device == "cuda" else (lambda: None)
+    if a.stalls:
+        sys.path.insert(0, REPO)
+        import wheelbase.stallfinder as sf
+        sess = sf.session("real_ab", device=a.device).__enter__()
+        stage = sess.stage
+    else:
+        from contextlib import nullcontext
+        stage = lambda name: nullcontext()
 
     @torch.no_grad()
     def fwd(ids, cache):
@@ -144,8 +153,9 @@ def main():
         return cache
 
     def fill(pre, cache):
-        for i, layer in enumerate(pre.layers):
-            cache.update(layer.keys, layer.values, i)
+        with stage("fill"):
+            for i, layer in enumerate(pre.layers):
+                cache.update(layer.keys, layer.values, i)
         return cache
 
     def run_arm(pre, make, cont, key_blocks=()):
@@ -165,11 +175,13 @@ def main():
         steps, nll = [], []
         for t in range(cont.shape[1] - 1):
             key_layers[0] = 0
-            sync(); s = time.perf_counter()
-            logits = fwd(cont[:, t:t + 1], cache)
-            sync(); ms = (time.perf_counter() - s) * 1000
-            nll.append(float(F.cross_entropy(logits[0, -1].float().unsqueeze(0),
-                                             cont[0, t + 1:t + 2].to(logits.device))))
+            with stage("decode"):
+                sync(); s = time.perf_counter()
+                logits = fwd(cont[:, t:t + 1], cache)
+                sync(); ms = (time.perf_counter() - s) * 1000
+            with stage("nll"):
+                nll.append(float(F.cross_entropy(logits[0, -1].float().unsqueeze(0),
+                                                 cont[0, t + 1:t + 2].to(logits.device))))
             steps.append({"ms": ms, "cold": int(getattr(cache, "last_cold_blocks_resuscitated", 0)) if is_t else 0,
                           "hits": int(getattr(cache, "last_skid_hits", 0)) if is_t else 0,
                           "key_layers": key_layers[0]})
@@ -207,7 +219,8 @@ def main():
         prompt, cont = torch.tensor([p_ids]), torch.tensor([c_ids])
         kblocks = info.get("key_blocks", ())
         pre = DynamicCache()
-        sync(); t0 = time.perf_counter(); fwd(prompt, pre); sync()
+        with stage("prefill"):
+            sync(); t0 = time.perf_counter(); fwd(prompt, pre); sync()
         prefill_s = time.perf_counter() - t0
 
         ref = None
@@ -319,6 +332,12 @@ def main():
     with open(path, "w", encoding="utf-8") as f:
         json.dump(out, f, indent=2)
     assert cells and all("verdict" in c for c in cells), "no cells produced"
+    if a.stalls:
+        sess.__exit__(None, None, None)
+        sp = path[:-5] + "_stalls.json" if path.endswith(".json") else path + "_stalls.json"
+        with open(sp, "w", encoding="utf-8") as f:
+            json.dump(sess.result(), f, indent=2)
+        print("Stalls ->", sp)
     print("Saved ->", path)
 
 
