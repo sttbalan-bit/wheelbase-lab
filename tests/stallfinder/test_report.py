@@ -46,7 +46,7 @@ def test_loop_status_rules():
         return summarize(warm, sweep=sw)["loops"]["L"]
 
     ok = st()
-    assert ok["status"] == "verified" and ok["recommended_m"] in (36, 37)
+    assert ok["status"] == "verified" and ok["recommended_m"] == 8  # 9*n_rec = 36, capped at largest measured M (holdout 8)
     assert ok["holdout_err_pct"] == pytest.approx(0.0, abs=1e-6)
     assert ok["pred_whole_x"] > 1
     assert st(holdout_s=0.015 / 0.8)["status"] == "withheld"  # measured 0.01875 vs 0.015 -> 20%
@@ -98,8 +98,8 @@ def test_no_recommendation_for_blocked_statuses():
 
 
 def test_batching_line_predicted_x_and_already_batched():
-    x = _loop_summary()["loops"]["L"]["pred_whole_x"]  # m=1: model 5.0 s -> 100*(0.01+0.04/36) s
-    assert x == pytest.approx(9 / (9 - 5.0 + 100 * (0.01 + 0.04 / 36)), rel=1e-3)
+    x = _loop_summary()["loops"]["L"]["pred_whole_x"]  # m=1: 5.0 s -> rec M capped at 8: 100*(0.01+0.04/8) s
+    assert x == pytest.approx(9 / (9 - 5.0 + 100 * (0.01 + 0.04 / 8)), rel=1e-3)
     loops = {"L": {"cycles": 100, "m": 64, "seconds": 1.0}}
     sw = {"L": {"per_cycle_s": {1: 0.05, 2: 0.03, 4: 0.02}, "holdout_m": 8,
                 "holdout_s": 0.015, "digests": {1: "x"}}}
