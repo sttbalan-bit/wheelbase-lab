@@ -168,13 +168,22 @@ skid-capacity); `results/tune_wheelbase_cpu.json`.
 - Caveats: synthetic workload; gain is the eta ratio, not wall-clock tokens/s; T4
   run of the same sweep still pending.
 
+## Real-model probe (Qwen2.5-0.5B, CPU, 2K) — 2026-12-13
+Full table and reasoning in `real-model-ab.md`. In short: sparse tiered decode wakes
+cold blocks on **100%** of steps (~2.3 of 13 selected), so the profiler never gets a
+calm baseline and the old eta=100% was an artifact. Skid ON cut cold wakeups only
+~10% (self-check at 512 ctx: 23%), and speed was a tie (1.012×). On a real model the
+limit is how well the prefetch policy guesses the next blocks, not the wheelbase idea.
+
 ## TODO
 - [x] `tools/tune_wheelbase.py` — sweeps budget/ema/prefetch/skid against the engine.
 - [x] Design the context-scaling wakeup workload (`tools/workloads.py`).
 - [x] CPU scaling sweep: gain grows with wakeup count (1.18× → 1.54×).
-- [ ] Wire `--workload scaling` into the harness; run sweeps (a) and (b) on CPU + T4.
+- [x] Wire `--workload scaling` into the harness; run on CPU (T4 cell ready).
 - [x] Run the same sweep on Colab T4 (`--device cuda`).
-- [ ] Matched CPU sweep (28L / 128 steps) so the prefetch flip is a clean hardware comparison.
-- [ ] A workload whose wakeup count scales with context, to test the context question.
-- [ ] Long-context sparse real-model A/B (CPU local + Colab T4), wall-clock tok/s.
+- [x] Matched CPU sweep (28L / 128 steps) so the prefetch flip is a clean hardware comparison.
+- [x] A workload whose wakeup count scales with context, to test the context question.
+- [x] Real-model wakeup probe; `tools/real_ab.py` built.
+- [ ] Real-model A/B grid (CPU local + Colab T4), wall-clock tok/s; then a better
+      next-block predictor.
 - [ ] Map the stall-bound regime boundary per hardware.

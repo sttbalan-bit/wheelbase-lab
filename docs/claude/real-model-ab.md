@@ -1,6 +1,7 @@
 # Design: real-model long-context A/B (wheelbase on vs off)
 
-Status: designed 2026-12-13, not built. Decides whether the wheelbase is a real
+Status: designed 2026-12-13; probe done; `tools/real_ab.py` built (self-check passes),
+CPU grid not yet run. Decides whether the wheelbase is a real
 decode accelerator, not just a synthetic one.
 
 ## Question
@@ -79,6 +80,30 @@ there is.
   device; record where it switches over.
 - Prediction (from synthetic): larger effect on T4 than CPU; more effect at higher
   wakeup rate.
+
+## Probe result (2026-12-13, CPU, Qwen2.5-0.5B, 2K ctx, 96 steps, single pass)
+`tools/probe_real_wakeups.py` → `results/probe_real_wakeups_cpu_2k.json`.
+
+| Arm | ms/token median | steps waking cold | cold blocks/step | calm steps |
+|---|---|---|---|---|
+| R fp16 | 157.8 | — | — | — |
+| A skid off | 169.1 | 96/96 (100%) | 2.29 | 0 |
+| B skid on | 167.1 | 95/96 | 2.05 | 1 |
+
+- **eta=100% was an artifact, confirmed.** Every step wakes cold blocks (13 of 127
+  selected, ~2.3 cold), so the profiler never sees a calm step: baseline stays 0.0 and
+  eta reads 100%. The profiler's eta is unusable for real sparse decode as built.
+- **The prefetch policy is the bottleneck.** Skid ON cuts cold wakeups only ~10%
+  (2.29 → 2.05/step). It stages neighbours of the previous step's first 2 blocks, but
+  the next blocks are picked by attention similarity, not position, so it mostly
+  guesses wrong. A tie on speed is the expected outcome with this policy.
+- Speed: B/A 1.012× (single pass, under the 5% bar → tie). fp16 is ~6–7% faster than
+  either tiered arm.
+- Implication: the real-model A/B tests this prefetch *policy*, not the wheelbase idea.
+  A fair test of the idea needs a better predictor of next-step blocks (e.g. stage the
+  top-scoring blocks for the *current* query before attention, or reuse last step's
+  selection, which overlaps heavily step to step). `real_ab.py` reports
+  `cold_reduction_pct` to measure prediction quality directly.
 
 ## Build plan
 1. **Probe first (cheap):** one MuSiQue case, 2K, CPU, A only; log per-step cold counts.

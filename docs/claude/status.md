@@ -38,9 +38,17 @@ code state, or plans** (keep short; move old items to the Done log).
   4 hops 1.18×, 8 hops 1.33×, 16 hops 1.45–1.54×; all wakeup gates pass. Context
   size alone does not change the gain; wakeup count does.
 
+- **Real-model probe (CPU, 0.5B, 2K):** cold blocks wake on 100% of steps (~2.3/step),
+  so the old eta=100% was an artifact (no calm step → no baseline). Skid ON cuts cold
+  wakeups only ~10% → speed tie (1.012×). The prefetch policy (neighbours of last
+  step's blocks) predicts poorly; that, not the wheelbase idea, limits real decode.
+  `tools/real_ab.py` built and self-checked.
+
 ## Next steps
 1. Run the scaling-workload sweep on T4 (cell in `workflows.md`) to see if the same
    trend holds, and how much steeper it is on GPU.
+2. Real-model CPU grid with `real_ab.py` (current policy) as the baseline, then try a
+   better next-block predictor and compare `cold_reduction_pct` and ms/token.
 2. Long-context sparse real-model A/B (CPU + Colab T4), **wall-clock tok/s**, in the
    stall-bound regime; map where the wheelbase crosses from overhead to accelerator.
 3. **Pull the T4 raw JSON** (`colab_wheelbase_ab.json`) off the Colab VM into

@@ -1,0 +1,1501 @@
+{
+  "model": "Qwen/Qwen2.5-0.5B",
+  "ctx": 2048,
+  "decode": 96,
+  "threads": 4,
+  "prefill_s": 19.39,
+  "arms": {
+    "R_fp16": {
+      "ms_per_token_median": 157.82,
+      "ms_per_token_mean": 158.77,
+      "steps": [
+        {
+          "ms": 160.9,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 160.26,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 159.47,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 158.7,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 156.3,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 159.74,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 156.95,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 157.46,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 165.2,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 161.65,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 159.55,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 164.74,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 162.02,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 158.82,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 156.77,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 158.49,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 156.0,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 171.62,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 158.31,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 155.77,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 155.64,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 156.04,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 160.67,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 154.88,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 155.79,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 155.92,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 156.0,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 155.26,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 159.36,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 164.08,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 157.28,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 155.66,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 156.43,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 156.31,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 157.75,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 157.2,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 154.48,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 159.66,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 155.15,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 155.34,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 159.21,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 159.59,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 164.79,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 160.18,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 161.09,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 156.46,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 156.7,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 158.56,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 156.93,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 162.95,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 158.46,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 154.15,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 156.26,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 158.8,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 155.85,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 160.17,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 159.88,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 157.89,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 155.56,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 158.79,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 156.99,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 156.12,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 162.29,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 160.76,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 157.76,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 156.92,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 158.73,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 159.27,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 157.09,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 160.14,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 156.5,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 159.39,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 159.72,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 160.71,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 169.25,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 166.76,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 156.45,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 157.01,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 156.93,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 157.54,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 158.38,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 172.28,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 162.54,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 156.93,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 156.6,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 156.66,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 155.52,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 157.48,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 161.71,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 155.6,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 157.25,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 158.33,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 155.79,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 159.1,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 161.24,
+          "cold": 0,
+          "skid_hits": 0
+        },
+        {
+          "ms": 159.84,
+          "cold": 0,
+          "skid_hits": 0
+        }
+      ]
+    },
+    "A_tiered_skid_off": {
+      "ms_per_token_median": 169.1,
+      "ms_per_token_mean": 171.09,
+      "n_blocks": 127,
+      "selected_blocks_per_step": 13,
+      "steps_with_wakeup": 96,
+      "steps_total": 96,
+      "wakeup_rate_pct": 100.0,
+      "cold_blocks_per_step_mean": 2.29,
+      "cold_blocks_per_step_max": 9,
+      "calm_steps": 0,
+      "skid_hits_total": 0,
+      "profiler": {
+        "baseline_hot_tpot_ms": 0.0,
+        "decode_efficiency_eta_pct": 100.0,
+        "worst_pickup_n_rec_tokens": 0.0,
+        "resuscitation_events": 95,
+        "budget_violations": 0
+      },
+      "steps": [
+        {
+          "ms": 209.69,
+          "cold": 9,
+          "skid_hits": 0
+        },
+        {
+          "ms": 184.94,
+          "cold": 5,
+          "skid_hits": 0
+        },
+        {
+          "ms": 203.18,
+          "cold": 6,
+          "skid_hits": 0
+        },
+        {
+          "ms": 193.53,
+          "cold": 3,
+          "skid_hits": 0
+        },
+        {
+          "ms": 179.53,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 174.34,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 172.22,
+          "cold": 1,
+          "skid_hits": 0
+        },
+        {
+          "ms": 163.55,
+          "cold": 1,
+          "skid_hits": 0
+        },
+        {
+          "ms": 172.0,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 169.23,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 162.3,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 163.66,
+          "cold": 1,
+          "skid_hits": 0
+        },
+        {
+          "ms": 170.73,
+          "cold": 3,
+          "skid_hits": 0
+        },
+        {
+          "ms": 174.78,
+          "cold": 3,
+          "skid_hits": 0
+        },
+        {
+          "ms": 168.64,
+          "cold": 4,
+          "skid_hits": 0
+        },
+        {
+          "ms": 166.78,
+          "cold": 3,
+          "skid_hits": 0
+        },
+        {
+          "ms": 165.79,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 160.53,
+          "cold": 1,
+          "skid_hits": 0
+        },
+        {
+          "ms": 163.88,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 162.14,
+          "cold": 1,
+          "skid_hits": 0
+        },
+        {
+          "ms": 176.84,
+          "cold": 1,
+          "skid_hits": 0
+        },
+        {
+          "ms": 178.79,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 187.23,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 176.18,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 175.75,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 187.58,
+          "cold": 4,
+          "skid_hits": 0
+        },
+        {
+          "ms": 178.02,
+          "cold": 3,
+          "skid_hits": 0
+        },
+        {
+          "ms": 172.72,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 186.64,
+          "cold": 3,
+          "skid_hits": 0
+        },
+        {
+          "ms": 175.07,
+          "cold": 3,
+          "skid_hits": 0
+        },
+        {
+          "ms": 181.33,
+          "cold": 3,
+          "skid_hits": 0
+        },
+        {
+          "ms": 177.28,
+          "cold": 3,
+          "skid_hits": 0
+        },
+        {
+          "ms": 176.76,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 204.27,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 204.21,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 169.67,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 172.51,
+          "cold": 3,
+          "skid_hits": 0
+        },
+        {
+          "ms": 172.23,
+          "cold": 5,
+          "skid_hits": 0
+        },
+        {
+          "ms": 163.14,
+          "cold": 1,
+          "skid_hits": 0
+        },
+        {
+          "ms": 193.23,
+          "cold": 4,
+          "skid_hits": 0
+        },
+        {
+          "ms": 176.84,
+          "cold": 4,
+          "skid_hits": 0
+        },
+        {
+          "ms": 160.89,
+          "cold": 5,
+          "skid_hits": 0
+        },
+        {
+          "ms": 169.05,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 170.96,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 165.33,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 173.03,
+          "cold": 4,
+          "skid_hits": 0
+        },
+        {
+          "ms": 168.02,
+          "cold": 1,
+          "skid_hits": 0
+        },
+        {
+          "ms": 193.15,
+          "cold": 1,
+          "skid_hits": 0
+        },
+        {
+          "ms": 162.7,
+          "cold": 1,
+          "skid_hits": 0
+        },
+        {
+          "ms": 162.37,
+          "cold": 1,
+          "skid_hits": 0
+        },
+        {
+          "ms": 159.17,
+          "cold": 1,
+          "skid_hits": 0
+        },
+        {
+          "ms": 163.85,
+          "cold": 1,
+          "skid_hits": 0
+        },
+        {
+          "ms": 184.74,
+          "cold": 1,
+          "skid_hits": 0
+        },
+        {
+          "ms": 178.43,
+          "cold": 1,
+          "skid_hits": 0
+        },
+        {
+          "ms": 179.68,
+          "cold": 1,
+          "skid_hits": 0
+        },
+        {
+          "ms": 160.43,
+          "cold": 3,
+          "skid_hits": 0
+        },
+        {
+          "ms": 170.27,
+          "cold": 4,
+          "skid_hits": 0
+        },
+        {
+          "ms": 164.0,
+          "cold": 1,
+          "skid_hits": 0
+        },
+        {
+          "ms": 168.67,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 162.72,
+          "cold": 1,
+          "skid_hits": 0
+        },
+        {
+          "ms": 170.36,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 167.51,
+          "cold": 1,
+          "skid_hits": 0
+        },
+        {
+          "ms": 161.24,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 166.48,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 173.5,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 169.23,
+          "cold": 3,
+          "skid_hits": 0
+        },
+        {
+          "ms": 167.47,
+          "cold": 1,
+          "skid_hits": 0
+        },
+        {
+          "ms": 167.11,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 166.04,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 162.57,
+          "cold": 1,
+          "skid_hits": 0
+        },
+        {
+          "ms": 171.58,
+          "cold": 1,
+          "skid_hits": 0
+        },
+        {
+          "ms": 167.33,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 160.42,
+          "cold": 1,
+          "skid_hits": 0
+        },
+        {
+          "ms": 166.28,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 165.9,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 162.65,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 166.45,
+          "cold": 1,
+          "skid_hits": 0
+        },
+        {
+          "ms": 165.99,
+          "cold": 3,
+          "skid_hits": 0
+        },
+        {
+          "ms": 174.77,
+          "cold": 3,
+          "skid_hits": 0
+        },
+        {
+          "ms": 174.51,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 177.39,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 169.52,
+          "cold": 1,
+          "skid_hits": 0
+        },
+        {
+          "ms": 167.35,
+          "cold": 3,
+          "skid_hits": 0
+        },
+        {
+          "ms": 167.58,
+          "cold": 3,
+          "skid_hits": 0
+        },
+        {
+          "ms": 165.11,
+          "cold": 3,
+          "skid_hits": 0
+        },
+        {
+          "ms": 167.85,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 164.16,
+          "cold": 1,
+          "skid_hits": 0
+        },
+        {
+          "ms": 166.69,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 174.95,
+          "cold": 3,
+          "skid_hits": 0
+        },
+        {
+          "ms": 172.97,
+          "cold": 3,
+          "skid_hits": 0
+        },
+        {
+          "ms": 169.15,
+          "cold": 4,
+          "skid_hits": 0
+        },
+        {
+          "ms": 168.33,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 173.93,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 169.97,
+          "cold": 3,
+          "skid_hits": 0
+        },
+        {
+          "ms": 167.12,
+          "cold": 3,
+          "skid_hits": 0
+        },
+        {
+          "ms": 162.61,
+          "cold": 1,
+          "skid_hits": 0
+        }
+      ]
+    },
+    "B_tiered_skid_on": {
+      "ms_per_token_median": 167.12,
+      "ms_per_token_mean": 167.71,
+      "n_blocks": 127,
+      "selected_blocks_per_step": 13,
+      "steps_with_wakeup": 95,
+      "steps_total": 96,
+      "wakeup_rate_pct": 99.0,
+      "cold_blocks_per_step_mean": 2.05,
+      "cold_blocks_per_step_max": 9,
+      "calm_steps": 1,
+      "skid_hits_total": 279,
+      "profiler": {
+        "baseline_hot_tpot_ms": 0.0,
+        "decode_efficiency_eta_pct": 100.0,
+        "worst_pickup_n_rec_tokens": 0.0,
+        "resuscitation_events": 94,
+        "budget_violations": 0
+      },
+      "steps": [
+        {
+          "ms": 241.52,
+          "cold": 9,
+          "skid_hits": 10
+        },
+        {
+          "ms": 196.61,
+          "cold": 5,
+          "skid_hits": 6
+        },
+        {
+          "ms": 209.14,
+          "cold": 5,
+          "skid_hits": 13
+        },
+        {
+          "ms": 192.25,
+          "cold": 3,
+          "skid_hits": 6
+        },
+        {
+          "ms": 179.08,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 182.09,
+          "cold": 1,
+          "skid_hits": 6
+        },
+        {
+          "ms": 172.97,
+          "cold": 1,
+          "skid_hits": 1
+        },
+        {
+          "ms": 161.49,
+          "cold": 1,
+          "skid_hits": 0
+        },
+        {
+          "ms": 170.83,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 166.93,
+          "cold": 1,
+          "skid_hits": 2
+        },
+        {
+          "ms": 162.38,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 160.49,
+          "cold": 1,
+          "skid_hits": 3
+        },
+        {
+          "ms": 177.29,
+          "cold": 2,
+          "skid_hits": 3
+        },
+        {
+          "ms": 176.78,
+          "cold": 3,
+          "skid_hits": 2
+        },
+        {
+          "ms": 172.74,
+          "cold": 3,
+          "skid_hits": 4
+        },
+        {
+          "ms": 166.61,
+          "cold": 3,
+          "skid_hits": 2
+        },
+        {
+          "ms": 167.14,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 161.64,
+          "cold": 1,
+          "skid_hits": 0
+        },
+        {
+          "ms": 160.28,
+          "cold": 2,
+          "skid_hits": 1
+        },
+        {
+          "ms": 157.66,
+          "cold": 1,
+          "skid_hits": 1
+        },
+        {
+          "ms": 167.42,
+          "cold": 1,
+          "skid_hits": 0
+        },
+        {
+          "ms": 160.75,
+          "cold": 2,
+          "skid_hits": 1
+        },
+        {
+          "ms": 174.3,
+          "cold": 2,
+          "skid_hits": 2
+        },
+        {
+          "ms": 168.04,
+          "cold": 1,
+          "skid_hits": 4
+        },
+        {
+          "ms": 171.78,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 186.92,
+          "cold": 3,
+          "skid_hits": 6
+        },
+        {
+          "ms": 183.52,
+          "cold": 3,
+          "skid_hits": 9
+        },
+        {
+          "ms": 168.69,
+          "cold": 2,
+          "skid_hits": 6
+        },
+        {
+          "ms": 181.6,
+          "cold": 3,
+          "skid_hits": 10
+        },
+        {
+          "ms": 177.2,
+          "cold": 3,
+          "skid_hits": 6
+        },
+        {
+          "ms": 183.95,
+          "cold": 3,
+          "skid_hits": 3
+        },
+        {
+          "ms": 177.39,
+          "cold": 3,
+          "skid_hits": 3
+        },
+        {
+          "ms": 178.38,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 165.57,
+          "cold": 2,
+          "skid_hits": 3
+        },
+        {
+          "ms": 164.3,
+          "cold": 2,
+          "skid_hits": 2
+        },
+        {
+          "ms": 167.64,
+          "cold": 2,
+          "skid_hits": 2
+        },
+        {
+          "ms": 169.16,
+          "cold": 2,
+          "skid_hits": 2
+        },
+        {
+          "ms": 170.87,
+          "cold": 4,
+          "skid_hits": 3
+        },
+        {
+          "ms": 160.23,
+          "cold": 1,
+          "skid_hits": 2
+        },
+        {
+          "ms": 185.8,
+          "cold": 3,
+          "skid_hits": 14
+        },
+        {
+          "ms": 177.72,
+          "cold": 3,
+          "skid_hits": 8
+        },
+        {
+          "ms": 163.53,
+          "cold": 4,
+          "skid_hits": 2
+        },
+        {
+          "ms": 167.66,
+          "cold": 2,
+          "skid_hits": 2
+        },
+        {
+          "ms": 163.52,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 167.56,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 168.88,
+          "cold": 4,
+          "skid_hits": 4
+        },
+        {
+          "ms": 159.62,
+          "cold": 1,
+          "skid_hits": 0
+        },
+        {
+          "ms": 160.78,
+          "cold": 1,
+          "skid_hits": 3
+        },
+        {
+          "ms": 161.36,
+          "cold": 1,
+          "skid_hits": 1
+        },
+        {
+          "ms": 157.09,
+          "cold": 1,
+          "skid_hits": 3
+        },
+        {
+          "ms": 155.76,
+          "cold": 0,
+          "skid_hits": 1
+        },
+        {
+          "ms": 162.05,
+          "cold": 1,
+          "skid_hits": 2
+        },
+        {
+          "ms": 157.96,
+          "cold": 1,
+          "skid_hits": 0
+        },
+        {
+          "ms": 157.7,
+          "cold": 1,
+          "skid_hits": 1
+        },
+        {
+          "ms": 160.14,
+          "cold": 1,
+          "skid_hits": 3
+        },
+        {
+          "ms": 159.98,
+          "cold": 2,
+          "skid_hits": 2
+        },
+        {
+          "ms": 175.55,
+          "cold": 3,
+          "skid_hits": 3
+        },
+        {
+          "ms": 159.75,
+          "cold": 1,
+          "skid_hits": 2
+        },
+        {
+          "ms": 168.3,
+          "cold": 2,
+          "skid_hits": 4
+        },
+        {
+          "ms": 163.05,
+          "cold": 1,
+          "skid_hits": 1
+        },
+        {
+          "ms": 168.25,
+          "cold": 2,
+          "skid_hits": 3
+        },
+        {
+          "ms": 164.73,
+          "cold": 1,
+          "skid_hits": 2
+        },
+        {
+          "ms": 161.65,
+          "cold": 2,
+          "skid_hits": 1
+        },
+        {
+          "ms": 161.6,
+          "cold": 1,
+          "skid_hits": 4
+        },
+        {
+          "ms": 167.1,
+          "cold": 2,
+          "skid_hits": 4
+        },
+        {
+          "ms": 163.96,
+          "cold": 2,
+          "skid_hits": 6
+        },
+        {
+          "ms": 175.81,
+          "cold": 1,
+          "skid_hits": 3
+        },
+        {
+          "ms": 164.86,
+          "cold": 2,
+          "skid_hits": 1
+        },
+        {
+          "ms": 164.37,
+          "cold": 2,
+          "skid_hits": 1
+        },
+        {
+          "ms": 162.37,
+          "cold": 1,
+          "skid_hits": 0
+        },
+        {
+          "ms": 170.99,
+          "cold": 1,
+          "skid_hits": 4
+        },
+        {
+          "ms": 170.83,
+          "cold": 2,
+          "skid_hits": 3
+        },
+        {
+          "ms": 158.45,
+          "cold": 1,
+          "skid_hits": 2
+        },
+        {
+          "ms": 163.43,
+          "cold": 1,
+          "skid_hits": 6
+        },
+        {
+          "ms": 168.29,
+          "cold": 2,
+          "skid_hits": 3
+        },
+        {
+          "ms": 160.88,
+          "cold": 1,
+          "skid_hits": 3
+        },
+        {
+          "ms": 164.19,
+          "cold": 1,
+          "skid_hits": 3
+        },
+        {
+          "ms": 166.63,
+          "cold": 3,
+          "skid_hits": 4
+        },
+        {
+          "ms": 169.58,
+          "cold": 3,
+          "skid_hits": 3
+        },
+        {
+          "ms": 161.92,
+          "cold": 2,
+          "skid_hits": 1
+        },
+        {
+          "ms": 166.07,
+          "cold": 2,
+          "skid_hits": 1
+        },
+        {
+          "ms": 167.06,
+          "cold": 1,
+          "skid_hits": 3
+        },
+        {
+          "ms": 169.95,
+          "cold": 3,
+          "skid_hits": 3
+        },
+        {
+          "ms": 169.79,
+          "cold": 3,
+          "skid_hits": 1
+        },
+        {
+          "ms": 163.67,
+          "cold": 2,
+          "skid_hits": 4
+        },
+        {
+          "ms": 169.62,
+          "cold": 2,
+          "skid_hits": 2
+        },
+        {
+          "ms": 163.97,
+          "cold": 1,
+          "skid_hits": 3
+        },
+        {
+          "ms": 168.61,
+          "cold": 2,
+          "skid_hits": 3
+        },
+        {
+          "ms": 178.48,
+          "cold": 3,
+          "skid_hits": 8
+        },
+        {
+          "ms": 176.78,
+          "cold": 3,
+          "skid_hits": 0
+        },
+        {
+          "ms": 168.55,
+          "cold": 2,
+          "skid_hits": 6
+        },
+        {
+          "ms": 169.72,
+          "cold": 2,
+          "skid_hits": 0
+        },
+        {
+          "ms": 176.65,
+          "cold": 2,
+          "skid_hits": 2
+        },
+        {
+          "ms": 169.96,
+          "cold": 3,
+          "skid_hits": 2
+        },
+        {
+          "ms": 174.69,
+          "cold": 2,
+          "skid_hits": 4
+        },
+        {
+          "ms": 162.69,
+          "cold": 1,
+          "skid_hits": 0
+        }
+      ]
+    }
+  },
+  "b_vs_a_speedup_x": 1.012,
+  "eta_artifact": true
+}
