@@ -348,3 +348,24 @@ current M 65 vs rec M ~44: expect "already batched at M=65 (>= recommended M), n
 Local: `E:\gpu-yosys-sim\.venv\Scripts\python.exe -m wheelbase.stallfinder run examples/gysim_crc32_stalls.py ...`
 (venv has `pip install -e E:\wheelbase-lab --no-deps`; set `YOWASP_CACHE_DIR=D:\re-suite\cache\YoWASP`).
 Real-model: `python tools/real_ab.py --self-check --stalls` also writes `<out>_stalls.json`.
+
+## Colab T4: stall finder on gysim communication blocks (Hamming, scrambler, FIR)
+Needs the `stall-finder` branch on GitHub (the cell clones it with `-b stall-finder`).
+```python
+# ── stall finder: gysim comms blocks (T4) ──
+from google.colab import userdata
+import os, subprocess, sys
+T = userdata.get("GITHUB_TOKEN"); os.chdir("/content")
+os.system(f"rm -rf gpu-yosys-sim; git clone -q https://{T}@github.com/sttbalan-bit/gpu-yosys-sim.git")
+os.system(f"rm -rf wheelbase-lab; git clone -q -b stall-finder https://{T}@github.com/sttbalan-bit/wheelbase-lab.git")
+os.system("pip -q install -e /content/gpu-yosys-sim -e /content/wheelbase-lab yowasp-yosys")
+os.system("nvidia-smi -L")
+for block in ("hamming", "scrambler", "fir"):
+    for lanes in (4096, 65536):
+        out = f"results/stalls_{block}_t4_{lanes}.json"
+        subprocess.run([sys.executable, "-m", "wheelbase.stallfinder", "run", f"examples/gysim_{block}_stalls.py",
+            "--repeats", "5", "--sweep-m", "1", "4", "16", "--holdout", "65", "--loop", "sim", "--out", out,
+            "--", "--lanes", str(lanes), "--device", "cuda"], cwd="/content/wheelbase-lab")
+        print(f"===== {block} {lanes} lanes"); print(open(f"/content/wheelbase-lab/{out[:-5]}.md").read())
+```
+Paste back the six printed reports. CPU runs: `results/stalls_{hamming,scrambler,fir}_cpu.md`.
