@@ -68,5 +68,38 @@
     },
     "best_stall_reduction_x": 13.79
   },
-  "caveat": "CPU and T4 sweeps used different layers/steps, so the CPU-vs-T4 gap mixes hardware with config. Only best-per-context values are available for T4."
+  "caveat": "CPU and T4 sweeps used different layers/steps, so the CPU-vs-T4 gap mixes hardware with config. Only best-per-context values are available for T4.",
+  "run2": {
+    "source": "Colab T4, user-pasted summary, second run of the same 28L/128-step tuning sweep",
+    "best_per_context": {
+      "8192": {
+        "best_eta_gain_x": 1.382,
+        "at": {
+          "ema_alpha": 0.05,
+          "prefetch_blocks": 1,
+          "skid_capacity": 2
+        },
+        "best_stall_reduction_x": 22.15
+      },
+      "16384": {
+        "best_eta_gain_x": 1.439,
+        "at": {
+          "ema_alpha": 0.05,
+          "prefetch_blocks": 1,
+          "skid_capacity": 2
+        },
+        "best_stall_reduction_x": 28.67
+      },
+      "32768": {
+        "best_eta_gain_x": 1.386,
+        "at": {
+          "ema_alpha": 0.05,
+          "prefetch_blocks": 1,
+          "skid_capacity": 2
+        },
+        "best_stall_reduction_x": 21.34
+      }
+    }
+  },
+  "replicate_note": "Across 2 T4 runs x 3 contexts, the best setting had prefetch=1 in 6/6, skid_capacity=2 in 5/6, ema=0.05 in 5/6. Run-to-run best-gain spread about +/-0.05x."
 }

@@ -16,10 +16,11 @@ code state, or plans** (keep short; move old items to the Done log).
 ## Accelerator research (2026-12-13)
 - **Mechanism understood:** `eta` = share of stall time hidden (not raw throughput);
   wheelbase helps only when decode is **stall-bound**. See `docs/claude/experiments.md`.
-- **Real-model reality check:** Qwen2.5-0.5B @2K ctx CPU shows `eta=100%` for all
-  configs (no cold-block wakeups) → skid prefetch is slightly *slower* there, not an
-  accelerator. The synthetic wins come from engineered stalls. Honest conclusion:
-  conditional accelerator (stall-bound regime only).
+- **Real-model reality check (corrected):** Qwen2.5-0.5B @2K ctx CPU: skid-on 1.9%
+  *slower* than skid-off by wall clock (190.3 vs 186.8 ms/token). The `eta=100%` there
+  is ambiguous — likely a profiler artifact (no calm step → no baseline → penalty 0),
+  not proof of "no wakeups". Real-model A/B must count wakeups directly
+  (`docs/claude/real-model-ab.md`).
 - **CPU prefetch tuning:** 2-block ≳ 1-block on eta gain (1.24× vs 1.21×).
   `results/tune_prefetch{1,2}_cpu.json`.
 
@@ -29,7 +30,9 @@ code state, or plans** (keep short; move old items to the Done log).
 
 - **Matched CPU sweep (28L/128):** CPU best 1.16–1.24× vs T4 1.35–1.41× → GPU advantage
   confirmed. Prefetch 1 vs 2 makes no difference (1.095× vs 1.099×); the earlier "flip"
-  was noise. No tuning knob matters beyond noise — on/off is what counts.
+  was noise on CPU. On CPU no knob matters beyond noise. On T4 a 2nd run picked
+  `ema=0.05, prefetch=1, cap=2` as best at all 3 contexts → T4 may prefer it (confirm
+  with full-grid means).
 
 ## Next steps
 1. Run the scaling-workload sweep on T4 (cell in `workflows.md`) — does the gain grow

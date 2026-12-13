@@ -30,6 +30,7 @@ the cross-test method, the A/B analyzer, and the results — not the COMA-KV eng
 | Running an A/B, the analyzer, results conventions       | `docs/claude/workflows.md`    |
 | Current state, validated runs, next steps, known-bad    | `docs/claude/status.md`       |
 | Accelerator experiments, evidence, regime, tuning plan  | `docs/claude/experiments.md`  |
+| Real-model long-context A/B design (wall-clock tok/s)   | `docs/claude/real-model-ab.md`|
 | The pitch / headline numbers                            | `README.md`                   |
 
 ## Hard rules (always apply)

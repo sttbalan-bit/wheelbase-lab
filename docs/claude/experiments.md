@@ -35,10 +35,15 @@ slightly beats 1-block on efficiency.
 | tiered, no skid | 186.8 | 100% |
 | tiered, **with** skid | 190.3 | 100% |
 
-(source: `coma-kv/results/benchmark_real_tiered_20261211.json`.) **eta is 100%
-everywhere** → no cold-block wakeups occurred → the wheelbase had nothing to hide,
-and the prefetch added small overhead (slightly slower). Ordinary 2K decode is
-compute-bound, not stall-bound.
+(source: `coma-kv/results/benchmark_real_tiered_20261211.json`.) eta is exactly 100%
+and worst N_rec exactly 0.0 in both tiered arms. **Correction (2026-12-13): this does
+NOT show "no wakeups".** The profiler only sets its baseline on calm steps (no cold
+wakeup). Sparse mode selects the top ~10% blocks every step from a mostly-COLD arena,
+so likely *every* step wakes cold blocks; then the baseline is never set, each step
+is compared with itself, the penalty is 0 and eta reads 100% by construction. Both
+"no wakeups" and "wakeups every step" produce these numbers. Only the wall-clock
+result is solid: skid-on was 1.9% slower than skid-off (190.3 vs 186.8 ms/token).
+The real-model A/B must count wakeups directly (see `real-model-ab.md`).
 
 ## The honest conclusion to date
 The wheelbase is a **conditional** accelerator: it speeds decode **only in the
@@ -105,13 +110,17 @@ skid-capacity); `results/tune_wheelbase_cpu.json`.
 
 - **GPU beats CPU on equal settings:** T4 best 1.35–1.41× vs CPU best 1.16–1.24×
   (CPU mean over all settings 1.10×, range 1.01–1.24×). The hardware gap is real.
-- **The prefetch "flip" was noise.** On matched CPU runs prefetch 1 vs 2 averages
-  1.095× vs 1.099× — no difference. The earlier "2 blocks best on CPU" came from a
-  single best-of pick. T4's "1 block best" is also a best-of pick (full T4 grid not
-  available), so there is no evidence prefetch depth matters on either device.
+- **On CPU the prefetch "flip" was noise.** Matched CPU runs average 1.095× (prefetch 1)
+  vs 1.099× (prefetch 2). The earlier "2 blocks best on CPU" was a single best-of pick.
+- **On T4 one setting keeps winning** (update after the 2nd T4 run): across 2 runs × 3
+  contexts the best setting had prefetch=1 in 6/6, skid_capacity=2 in 5/6, ema=0.05
+  in 5/6. If picks were random, 6/6 for prefetch=1 has ~1.6% odds, so T4 likely does
+  prefer `ema=0.05, prefetch=1, cap=2`. Still best-of picks: confirm with per-knob
+  means from the full T4 grid (JSONs on the Colab VM). Best-gain spread between the
+  two T4 runs: about ±0.05× (1.35–1.44×).
 - **No knob matters on CPU:** mean gain by ema 1.086–1.103×, by skid capacity
-  1.093–1.102×, by prefetch 1.095–1.099×. All within noise. The benefit is the
-  wheelbase being **on**, not how it is tuned.
+  1.093–1.102×, by prefetch 1.095–1.099×. All within noise. On CPU the benefit is the
+  wheelbase being **on**, not how it is tuned (T4 may differ, see above).
 - CPU worst-stall reduction swings 22–80× between contexts — too noisy to headline.
 
 ## Context-scaling wakeup workload (designed 2026-12-13)
