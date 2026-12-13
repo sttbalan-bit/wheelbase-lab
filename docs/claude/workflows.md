@@ -334,7 +334,7 @@ import os, subprocess, sys
 T = userdata.get("GITHUB_TOKEN"); os.chdir("/content")
 for r in ("gpu-yosys-sim", "wheelbase-lab"):
     os.system(f"rm -rf {r}; git clone -q https://{T}@github.com/sttbalan-bit/{r}.git")
-os.system("pip -q install -e /content/gpu-yosys-sim -e /content/wheelbase-lab --no-deps yowasp-yosys")
+os.system("pip -q install -e /content/gpu-yosys-sim -e /content/wheelbase-lab yowasp-yosys")
 os.system("nvidia-smi -L")
 for lanes in (4096, 262144):
     out = f"results/stalls_crc32_t4_{lanes}.json"
@@ -345,6 +345,6 @@ for lanes in (4096, 262144):
 ```
 Expected on T4 (`results/crc32_breakdown_t4.json`): 4096 lanes loop "verified", N_rec ~4.8,
 whole-test predicted gain small (sim ~3.5% share). CPU run: `results/stalls_crc32_cpu.md`.
-Local: `E:\\gpu-yosys-sim\\.venv\\Scripts\\python.exe -m wheelbase.stallfinder run examples/gysim_crc32_stalls.py ...`
-(venv has `pip install -e E:\\wheelbase-lab --no-deps`; set `YOWASP_CACHE_DIR=D:\\re-suite\\cache\\YoWASP`).
+Local: `E:\gpu-yosys-sim\.venv\Scripts\python.exe -m wheelbase.stallfinder run examples/gysim_crc32_stalls.py ...`
+(venv has `pip install -e E:\wheelbase-lab --no-deps`; set `YOWASP_CACHE_DIR=D:\re-suite\cache\YoWASP`).
 Real-model: `python tools/real_ab.py --self-check --stalls` also writes `<out>_stalls.json`.
