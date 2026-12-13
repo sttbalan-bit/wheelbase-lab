@@ -120,3 +120,10 @@ always better"; tweaked formula within 3-12% (under the 15% bar) and predicts be
 T4 comms blocks (user run): results/stalls_comms_t4_summary.md. Sim loop only 3-22% of warm time on GPU;
 stalls are stimulus generation (Hamming 94% at 64K lanes), synth (FIR), Python checker (scrambler 64K),
 plus ~1.7 s one-time CUDA/JIT start. No batching gain anywhere.
+
+### Next (as of 2026-12-13, branch `stall-finder`, pushed, not merged)
+- User to run on T4 and paste back: airflow cell (workflows.md "airflow test"), and the scrambler+Hamming
+  re-check (stimulus now on GPU; scrambler checker vectorised via period-127 keystream table).
+- Expect Hamming 64K: stimulus 13.3 s -> small, total ~14 s -> ~1.5 s; scrambler 64K checker 0.88 s -> small.
+- Then: decide merge of `stall-finder` into main (user's call); consider FIR synth cost and the 1.7 s CUDA start.
+- Cosmetic: a stage at ~100% share prints a huge fix ceiling.
