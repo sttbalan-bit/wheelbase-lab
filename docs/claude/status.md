@@ -130,3 +130,5 @@ plus ~1.7 s one-time CUDA/JIT start. No batching gain anywhere.
 T4 airflow (results/stalls_aero_t4_summary.md): 48x128 grid launch-bound, N_rec 30, held-out 7.3%,
 batching all 16 angles predicted ~10.8x; 192x512 N_rec 0.12, 1.06x. Report bugs fixed (M capped at
 cycles; gain scales measured loop seconds by the model ratio; ceiling >100x printed as ">100x").
+T4 after GPU stimulus/checker fixes: Hamming 64K 14.18 -> 1.15 s (12.3x), scrambler 64K 1.85 -> 0.62 s
+(2.98x). Synth is now the biggest stall in every comms test (39-74%); next target: cache synth output.
