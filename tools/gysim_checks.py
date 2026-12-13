@@ -25,6 +25,7 @@ from gysim import PackedSim, compile_netlist, synth_global_aig
 from gysim.wheelbase import BitSlicedWheelbaseMonitor
 
 REPO = Path(__file__).resolve().parents[1]
+DEV = "cpu"  # set by --device; only check (c) uses it
 BUILD = REPO / "build" / "gysim_checks"
 
 PIPE = """
@@ -123,12 +124,15 @@ def check_c(lanes, T, fit_Ms, test_Ms, reps):
     ready = (torch.rand(T, lanes, generator=g) < 0.7).long()
     vin = torch.ones(T, lanes, dtype=torch.long)
 
+    sync = torch.cuda.synchronize if DEV == "cuda" else (lambda: None)
+
     def run_chunks(M):
-        sim = PackedSim(prog, lanes, "cpu")
+        sim = PackedSim(prog, lanes, DEV)
         sim.set("rst_n", 0); sim.cycle(); sim.set("rst_n", 1)
         s = time.perf_counter()
         for c0 in range(0, T, M):
             sim.run({"valid_in": vin[c0:c0 + M], "ready_out": ready[c0:c0 + M]}, clock="clk")
+        sync()
         return (time.perf_counter() - s) / T * 1e6              # us per cycle
 
     per_cycle = {M: st.median(run_chunks(M) for _ in range(reps)) for M in sorted(set(fit_Ms + test_Ms))}
@@ -154,7 +158,11 @@ def main():
     ap.add_argument("--self-check", action="store_true")
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--out", default="results/gysim_checks_cpu.json")
+    ap.add_argument("--device", default="cpu", choices=["cpu", "cuda"])
+    ap.add_argument("--only-c", action="store_true", help="just the cycles-per-launch sweep")
     a = ap.parse_args()
+    global DEV
+    DEV = a.device
     torch.set_num_threads(a.threads)
     if a.self_check:
         cfg = dict(a=(256, 60, 2), b=(120, [2, 4]), c=(256, 256, [1, 4, 32], [8], 1))
@@ -162,7 +170,13 @@ def main():
     else:
         cfg = dict(a=(4096, 1000, 5), b=(1200, [2, 4, 8]), c=(16384, 4096, [1, 2, 8, 64, 512], [16, 256, 4096], 3))
 
-    res = {"device": "cpu", "torch": torch.__version__, "threads": a.threads}
+    res = {"device": a.device, "torch": torch.__version__, "threads": a.threads}
+    if a.only_c:
+        res["c_harness_m_sweep"] = C = check_c(*cfg["c"])
+        print(f"us/cycle by M {C['us_per_cycle']}\nfit {C['fit']}\nheld-out {C['held_out']}")
+        (REPO / a.out).parent.mkdir(parents=True, exist_ok=True)
+        (REPO / a.out).write_text(json.dumps(res, indent=2))
+        return
     print("(a) monitor cost ...", flush=True)
     res["a_monitor_cost"] = A = check_a(*cfg["a"])
     print(f"    off {A['off_s']} s  on {A['on_s']} s  -> on/off {A['on_over_off_x']}x", flush=True)

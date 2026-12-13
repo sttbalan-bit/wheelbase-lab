@@ -308,3 +308,20 @@ predicts best.
 
 ## Git
 - Commit/push only when asked. Message style: `Area: what changed`.
+
+## Colab T4: gysim cycles-per-launch sweep (does batching speed up GPU tests?)
+```python
+# ── gysim M sweep (T4) ──
+from google.colab import userdata
+import os, subprocess, sys
+T = userdata.get("GITHUB_TOKEN"); os.chdir("/content")
+for r in ("gpu-yosys-sim", "wheelbase-lab"):
+    os.system(f"rm -rf {r}; git clone -q https://{T}@github.com/sttbalan-bit/{r}.git")
+os.system("pip -q install -e /content/gpu-yosys-sim yowasp-yosys")
+os.system("nvidia-smi -L")
+print(subprocess.run([sys.executable, "/content/wheelbase-lab/tools/gysim_checks.py", "--only-c",
+      "--device", "cuda", "--out", "results/gysim_m_sweep_t4.json"], capture_output=True, text=True).stdout[-1500:])
+```
+If wheelbase-lab won't clone with the token, upload `tools/gysim_checks.py` to /content and
+run it from there. Read: `n_rec_cycles` = launch cost in cycles; if it is large (>> 1),
+batching (bigger M) speeds GPU tests by about (1 + n_rec)/(1 + n_rec/M).
