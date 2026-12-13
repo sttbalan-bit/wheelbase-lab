@@ -127,3 +127,6 @@ plus ~1.7 s one-time CUDA/JIT start. No batching gain anywhere.
 - Expect Hamming 64K: stimulus 13.3 s -> small, total ~14 s -> ~1.5 s; scrambler 64K checker 0.88 s -> small.
 - Then: decide merge of `stall-finder` into main (user's call); consider FIR synth cost and the 1.7 s CUDA start.
 - Cosmetic: a stage at ~100% share prints a huge fix ceiling.
+T4 airflow (results/stalls_aero_t4_summary.md): 48x128 grid launch-bound, N_rec 30, held-out 7.3%,
+batching all 16 angles predicted ~10.8x; 192x512 N_rec 0.12, 1.06x. Report bugs fixed (M capped at
+cycles; gain scales measured loop seconds by the model ratio; ceiling >100x printed as ">100x").

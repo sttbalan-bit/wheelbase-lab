@@ -125,3 +125,22 @@ def test_u_curve_recommends_smaller_m_with_gain():
     assert l["status"] == "verified" and l["recommended_m"] == 4 and not l.get("already_batched")
     assert l["pred_whole_x"] == pytest.approx(10 / (10 - 48 * t(16) + 48 * t(4)), rel=1e-6)
     assert "k=0.0055 (batch-size penalty)" in to_markdown(s)
+
+
+def test_launch_bound_gpu_caps_m_at_cycles_and_gain_is_positive():
+    # airflow T4 48x128: c=0.01643, s=0.4952 per case, 16 cases at M=1, model overshoots measured loop
+    c, sc = 0.01643, 0.4952
+    loops = {"L": {"cycles": 16, "m": 1, "seconds": 7.709}}
+    sw = {"L": {"per_cycle_s": {m: c + sc / m for m in (1, 2, 16)}, "holdout_m": 4,
+                "holdout_s": c + sc / 4, "digests": {1: "x"}}}
+    s = summarize([run(wall=7.710, loops=loops)], sweep=sw)
+    l = s["loops"]["L"]
+    assert l["recommended_m"] == 16
+    r = (c + sc / 16) / (c + sc)
+    assert l["pred_whole_x"] == pytest.approx(7.710 / (7.710 - 7.709 + 7.709 * r), rel=1e-6)
+    assert l["pred_whole_x"] > 10
+
+
+def test_huge_ceiling_is_capped_in_verdict():
+    s = summarize([run(a=9.0, wall=9.0)])
+    assert s["verdict"][0].endswith("ceiling >100x).")

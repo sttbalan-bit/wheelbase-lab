@@ -27,14 +27,17 @@ def _loop_report(name, fit_in, warm_loops, warm_total, warnings):
     out["current_m"] = lp["m"] if lp else None
     if out["status"] in ("verified", "unverified"):  # no recommendation otherwise
         rec = recommend_m(fit["n_rec"], fit["s"], fit["k"])
+        if lp:
+            rec = min(rec, lp["cycles"])  # cannot batch more cycles than the loop has
         # with k = 0 un-batching never helps; with k > 0 a smaller M can be faster
         if lp and (rec == lp["m"] or (fit["k"] == 0 and rec < lp["m"])):
             out["already_batched"] = True  # no recommendation
         else:
             out["recommended_m"] = rec
-            if lp:  # model vs model, so loop seconds are consistent with the fit
-                f = lambda m: lp["cycles"] * predict_per_cycle(fit["c"], fit["s"], m, fit["k"])
-                out["pred_whole_x"] = amdahl(warm_total, f(lp["m"]), f(rec))
+            if lp:  # measured loop seconds scaled by the model's ratio: never negative, and
+                # consistent with the fit even when the model misses the measured loop time
+                f = lambda m: predict_per_cycle(fit["c"], fit["s"], m, fit["k"])
+                out["pred_whole_x"] = amdahl(warm_total, lp["seconds"], lp["seconds"] * f(rec) / f(lp["m"]))
     return out
 
 
@@ -75,8 +78,9 @@ def summarize(warm, cold=None, sweep=None):
     verdict = []
     if ranking:
         top1 = ranking[0]
+        cx = stages[top1]["fix_ceiling_x"]
         verdict.append(f"Biggest stall: {top1} ({stages[top1]['share_pct']:.1f}%, "
-                       f"ceiling {stages[top1]['fix_ceiling_x']:.2f}x).")
+                       + ("ceiling >100x)." if cx > 100 else f"ceiling {cx:.2f}x)."))
     for n, l in loops.items():
         if l.get("already_batched"):
             verdict.append(f"Batching {n}: already batched at M={l['current_m']} (>= recommended M), "
