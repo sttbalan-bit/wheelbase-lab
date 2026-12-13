@@ -5,6 +5,7 @@ dependencies = []
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
+addopts = "-p pytester"
 
 [tool.setuptools.packages.find]
 include = ["wheelbase*"]
