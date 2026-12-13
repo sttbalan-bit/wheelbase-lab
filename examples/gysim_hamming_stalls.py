@@ -27,18 +27,20 @@ def main(argv):
     with sf.session("gysim_hamming", device=a.device) as s:
         prog = synth(s, "hamming74x8")
         with s.stage("stimulus"):
-            g = torch.Generator().manual_seed(0)
-            d = torch.randint(0, 16, (a.cycles, a.lanes, 8), generator=g)
-            pos = torch.randint(0, 8, (a.cycles, a.lanes, 8), generator=g)  # 7 = no error
+            # built on the sim device: on a T4 CPU-side generation was 94% of the test (64K lanes)
+            dev = torch.device(a.device)
+            g = torch.Generator(device=dev).manual_seed(0)
+            d = torch.randint(0, 16, (a.cycles, a.lanes, 8), generator=g, device=dev)
+            pos = torch.randint(0, 8, (a.cycles, a.lanes, 8), generator=g, device=dev)  # 7 = no error
             cw = encode(d) ^ torch.where(pos < 7, 1 << pos.clamp(max=6), 0)
-            sh = torch.arange(8)
+            sh = torch.arange(8, device=dev)
             code = (cw << (7 * sh)).sum(-1)
             want_data = (d << (4 * sh)).sum(-1)
             want_fixed = ((pos < 7).long() << sh).sum(-1)
         got = sim_loop(s, prog, a.lanes, a.device, {"code": code}, ["data", "fixed"])
         with s.stage("checker"):
-            assert torch.equal(got["data"], want_data), "hamming data mismatch"
-            assert torch.equal(got["fixed"], want_fixed), "hamming fixed-flag mismatch"
+            assert torch.equal(got["data"], want_data.cpu()), "hamming data mismatch"
+            assert torch.equal(got["fixed"], want_fixed.cpu()), "hamming fixed-flag mismatch"
         s.output(got["data"][-1])
 
 
