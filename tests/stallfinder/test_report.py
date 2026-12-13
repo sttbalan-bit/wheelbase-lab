@@ -65,3 +65,33 @@ def test_degenerate_fit_is_no_response():
 
 def test_markdown_has_verdict():
     assert "Biggest stall: a" in to_markdown(summarize([run()]))
+
+
+def _loop_summary(**kw):
+    loops = {"L": {"cycles": 100, "m": 1, "seconds": 5.0}}
+    sw = {"L": dict({"per_cycle_s": {1: 0.05, 2: 0.03, 4: 0.02}, "holdout_m": 8,
+                     "holdout_s": 0.015, "digests": {1: "x", 2: "x"}}, **kw)}
+    return summarize([run(a=5.0, wall=9.0, loops=loops)], sweep=sw)
+
+
+def test_verdict_exact_strings():
+    assert summarize([run()])["verdict"][0] == "Biggest stall: a (60.0%, ceiling 2.20x)."
+    v = _loop_summary()["verdict"][1]
+    assert v.startswith("Batching L: predicted ") and v.endswith("x whole-test, held-out error 0.0% (verified).")
+    assert _loop_summary(holdout_m=None, holdout_s=None)["verdict"][1].endswith("(unverified).")
+
+
+def test_unsafe_beats_degenerate():
+    s = _loop_summary(per_cycle_s={1: 0.5, 2: 0.3, 4: 0.1}, digests={1: "x", 2: "y"})
+    assert s["loops"]["L"]["status"] == "unsafe"
+
+
+def test_no_recommendation_for_blocked_statuses():
+    cases = {"withheld": dict(holdout_s=0.015 / 0.8), "unsafe": dict(digests={1: "x", 2: "y"}),
+             "no-response": dict(per_cycle_s={1: 0.05, 2: 0.05})}
+    for status, kw in cases.items():
+        s = _loop_summary(**kw)
+        l = s["loops"]["L"]
+        assert l["status"] == status and l["recommended_m"] is None and l["pred_whole_x"] is None
+        assert s["verdict"][1] == f"Batching L: no recommendation ({status})."
+        assert "recommended M" not in to_markdown(s)

@@ -8,26 +8,27 @@ from .fit import amdahl, fit_launch_cost, fix_ceiling, predict_per_cycle, recomm
 def _loop_report(name, fit_in, warm_loops, warm_total, warnings):
     fit = fit_launch_cost(fit_in["per_cycle_s"])
     out = dict(fit, recommended_m=None, holdout_err_pct=None, pred_whole_x=None)
-    if fit["c"] <= 0 or not math.isfinite(fit["n_rec"]):
+    degenerate = fit["c"] <= 0 or not math.isfinite(fit["n_rec"])
+    if degenerate:
         warnings.append("fit degenerate (c<=0)")
-        out["status"] = "no-response"
-        return out
-    out["recommended_m"] = rec = recommend_m(fit["n_rec"])
-    hm, hs = fit_in.get("holdout_m"), fit_in.get("holdout_s")
-    if hm is not None and hs:  # holdout_s is per-cycle seconds, like per_cycle_s
-        out["holdout_err_pct"] = 100 * (hs - predict_per_cycle(fit["c"], fit["s"], hm)) / hs
-    lp = warm_loops.get(name)
-    if lp:
-        out["pred_whole_x"] = amdahl(warm_total, lp["seconds"],
-                                     lp["cycles"] * predict_per_cycle(fit["c"], fit["s"], rec))
+    else:
+        hm, hs = fit_in.get("holdout_m"), fit_in.get("holdout_s")
+        if hm is not None and hs:  # holdout_s is per-cycle seconds, like per_cycle_s
+            out["holdout_err_pct"] = 100 * (hs - predict_per_cycle(fit["c"], fit["s"], hm)) / hs
     if len(set(fit_in.get("digests", {}).values())) > 1:
-        out["status"] = "unsafe"
-    elif not fit["responds_to_m"]:
+        out["status"] = "unsafe"  # outranks every other gate
+    elif degenerate or not fit["responds_to_m"]:
         out["status"] = "no-response"
     elif out["holdout_err_pct"] is not None and abs(out["holdout_err_pct"]) > 15:
         out["status"] = "withheld"
     else:
         out["status"] = "verified" if out["holdout_err_pct"] is not None else "unverified"
+    if out["status"] in ("verified", "unverified"):  # no recommendation otherwise
+        out["recommended_m"] = rec = recommend_m(fit["n_rec"])
+        lp = warm_loops.get(name)
+        if lp:
+            out["pred_whole_x"] = amdahl(warm_total, lp["seconds"],
+                                         lp["cycles"] * predict_per_cycle(fit["c"], fit["s"], rec))
     return out
 
 
@@ -68,11 +69,16 @@ def summarize(warm, cold=None, sweep=None):
     verdict = []
     if ranking:
         top1 = ranking[0]
-        verdict.append(f"Biggest stall: {top1} ({stages[top1]['share_pct']:.1f}% of staged time, "
-                       f"fix ceiling {stages[top1]['fix_ceiling_x']:.2f}x)")
+        verdict.append(f"Biggest stall: {top1} ({stages[top1]['share_pct']:.1f}%, "
+                       f"ceiling {stages[top1]['fix_ceiling_x']:.2f}x).")
     for n, l in loops.items():
-        verdict.append(f"Loop {n}: {l['status']}, recommended M={l['recommended_m']}, "
-                       f"predicted whole-run speed-up {l['pred_whole_x']}")
+        if l["status"] in ("verified", "unverified"):
+            e = l["holdout_err_pct"]
+            x = l["pred_whole_x"]
+            verdict.append(f"Batching {n}: predicted {'n/a' if x is None else f'{x:.2f}'}x whole-test, "
+                           f"held-out error {'n/a' if e is None else f'{abs(e):.1f}'}% ({l['status']}).")
+        else:
+            verdict.append(f"Batching {n}: no recommendation ({l['status']}).")
     return {"stages": stages,
             "total": {"warm_s": warm_total, "cold_s": cold["wall_s"] if cold else None,
                       "unstaged_pct": unstaged, "overhead_s": overhead},
@@ -95,6 +101,7 @@ def to_markdown(summary):
         lines += ["", "Ties: " + "; ".join(f"{a} ~ {b}" for a, b in summary["ties"])]
     for n, l in summary["loops"].items():
         lines += ["", f"Loop {n}: status {l['status']}, c={l['c']:.4g}, s={l['s']:.4g}, "
-                  f"residual {l['residual_pct']:.1f}%, recommended M {l['recommended_m']}"]
+                  f"residual {l['residual_pct']:.1f}%"
+                  + (f", recommended M {l['recommended_m']}" if l["recommended_m"] else "")]
     lines += ["", *[f"WARNING: {w}" for w in summary["warnings"]]]
     return "\n".join(lines) + "\n"
