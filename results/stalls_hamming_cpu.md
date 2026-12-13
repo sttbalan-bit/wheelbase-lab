@@ -1,19 +1,20 @@
 # Stall finder report
 
-Biggest stall: synth (45.1%, ceiling 1.82x).
+Biggest stall: sim (57.2%, ceiling 2.34x).
 Batching sim: no recommendation (no-response).
 
-Warm total 1.399 s, unstaged 0.0%, timer overhead 2.5 us
+Warm total 0.903 s, unstaged -0.0%, timer overhead 2.4 us
 
 | stage | warm median s | spread s | share % | cold s | one-time s | flags |
 |---|---|---|---|---|---|---|
-| checker | 0.001 | 0.000 | 0.1 | 0.001 | 0.000 |  |
-| setup | 0.001 | 0.000 | 0.1 | 0.003 | 0.002 |  |
-| sim | 0.477 | 0.034 | 34.1 | 0.473 | -0.004 |  |
-| stimulus | 0.290 | 0.042 | 20.7 | 0.302 | 0.012 |  |
-| synth | 0.630 | 0.066 | 45.1 | 0.653 | 0.023 |  |
+| checker | 0.001 | 0.001 | 0.1 | 0.001 | -0.000 |  |
+| compile | 0.019 | 0.068 | 2.1 | 0.022 | 0.003 |  |
+| setup | 0.001 | 0.001 | 0.1 | 0.003 | 0.002 |  |
+| sim | 0.517 | 0.024 | 57.2 | 0.503 | -0.014 |  |
+| stimulus | 0.365 | 0.022 | 40.4 | 0.309 | -0.056 |  |
+| synth | 0.000 | 0.000 | 0.0 | 0.000 | -0.000 |  |
 
-Ties: setup ~ checker
+Ties: compile ~ setup; setup ~ checker
 
-Loop sim: status no-response, c=0.003548, s=-4.881e-05, residual 1.0%
+Loop sim: status no-response, c=0.003856, s=-0.0001203, residual 1.1%
 
