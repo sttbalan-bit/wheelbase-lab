@@ -14,7 +14,7 @@ def _loop_report(name, fit_in, warm_loops, warm_total, warnings):
     else:
         hm, hs = fit_in.get("holdout_m"), fit_in.get("holdout_s")
         if hm is not None and hs:  # holdout_s is per-cycle seconds, like per_cycle_s
-            out["holdout_err_pct"] = 100 * (hs - predict_per_cycle(fit["c"], fit["s"], hm)) / hs
+            out["holdout_err_pct"] = 100 * (hs - predict_per_cycle(fit["c"], fit["s"], hm, fit["k"])) / hs
     if len(set(fit_in.get("digests", {}).values())) > 1:
         out["status"] = "unsafe"  # outranks every other gate
     elif degenerate or not fit["responds_to_m"]:
@@ -26,13 +26,14 @@ def _loop_report(name, fit_in, warm_loops, warm_total, warnings):
     lp = warm_loops.get(name)
     out["current_m"] = lp["m"] if lp else None
     if out["status"] in ("verified", "unverified"):  # no recommendation otherwise
-        rec = recommend_m(fit["n_rec"])
-        if lp and rec <= lp["m"]:
-            out["already_batched"] = True  # un-batching never helps: no recommendation
+        rec = recommend_m(fit["n_rec"], fit["s"], fit["k"])
+        # with k = 0 un-batching never helps; with k > 0 a smaller M can be faster
+        if lp and (rec == lp["m"] or (fit["k"] == 0 and rec < lp["m"])):
+            out["already_batched"] = True  # no recommendation
         else:
             out["recommended_m"] = rec
             if lp:  # model vs model, so loop seconds are consistent with the fit
-                f = lambda m: lp["cycles"] * predict_per_cycle(fit["c"], fit["s"], m)
+                f = lambda m: lp["cycles"] * predict_per_cycle(fit["c"], fit["s"], m, fit["k"])
                 out["pred_whole_x"] = amdahl(warm_total, f(lp["m"]), f(rec))
     return out
 
@@ -109,7 +110,8 @@ def to_markdown(summary):
         lines += ["", "Ties: " + "; ".join(f"{a} ~ {b}" for a, b in summary["ties"])]
     for n, l in summary["loops"].items():
         lines += ["", f"Loop {n}: status {l['status']}, c={l['c']:.4g}, s={l['s']:.4g}, "
-                  f"residual {l['residual_pct']:.1f}%"
+                  + (f"k={l['k']:.4g} (batch-size penalty), " if l.get("k") else "")
+                  + f"residual {l['residual_pct']:.1f}%"
                   + (f", recommended M {l['recommended_m']}" if l["recommended_m"] else "")]
     lines += ["", *[f"WARNING: {w}" for w in summary["warnings"]]]
     return "\n".join(lines) + "\n"

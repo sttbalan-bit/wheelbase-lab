@@ -112,3 +112,16 @@ def test_batching_line_predicted_x_and_already_batched():
 
 def test_overhead_in_microseconds():
     assert "timer overhead 1000.0 us" in to_markdown(summarize([run()]))
+
+
+def test_u_curve_recommends_smaller_m_with_gain():
+    c, sc, k = 0.030, 0.107, 0.0055
+    t = lambda m: c + sc / m + k * m
+    loops = {"L": {"cycles": 48, "m": 16, "seconds": 48 * t(16)}}
+    sw = {"L": {"per_cycle_s": {m: t(m) for m in (1, 2, 16)}, "holdout_m": 8,
+                "holdout_s": t(8), "digests": {1: "x"}}}
+    s = summarize([run(wall=10.0, loops=loops)], sweep=sw)
+    l = s["loops"]["L"]
+    assert l["status"] == "verified" and l["recommended_m"] == 4 and not l.get("already_batched")
+    assert l["pred_whole_x"] == pytest.approx(10 / (10 - 48 * t(16) + 48 * t(4)), rel=1e-6)
+    assert "k=0.0055 (batch-size penalty)" in to_markdown(s)

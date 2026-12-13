@@ -108,12 +108,15 @@ code state, or plans** (keep short; move old items to the Done log).
 | gysim Hamming(7,4)x8 decoder | synth 45% | sim time does not respond to M |
 | gysim 802.11 scrambler | synth 61% | already batched (M=129), no gain, verified |
 | gysim 8-tap FIR | sim 51% | sim time does not respond to M |
-| airflow LBM, NACA 0012, 16 angles | solve 100% | unsafe: fit fails (residual 19%, held-out -36%) |
+| airflow LBM, NACA 0012, 16 angles | solve 100% | first run "unsafe" = outputs differed across M (float last bits; digest now rounds lift to 1e-4); with k*M term: verified, rec M 5, held-out 4.6%, predicted 1.85x |
 Airflow on CPU is U-shaped in M (ms/case: M1 153, M2 98, M4 83, M8 95, M16 126): batching helps to M=4
-(1.85x) then cache pressure hurts; the formula assumes constant per-case work, so the tool rightly refuses.
+(1.85x) then cache pressure hurts; the 2-term formula cannot model this (held-out -36%).
 Known quirk: a stage at ~100% share prints a huge ceiling (1/(1-share)); cosmetic.
 T4 cells: workflows.md "gysim communication blocks" and "airflow test". Not yet run.
 Formula tweak for the U-curve (tools/aero_u_fit.py, results/aero_u_fit_cpu.json): t(M) = c(1 + N_rec/M) + k*M.
 Fit on M = 1, 2, 16 only; held-out M = 3, 4, 6, 8, 12: original formula off by up to 41% and says "bigger M is
 always better"; tweaked formula within 3-12% (under the 15% bar) and predicts best M = sqrt(c*N_rec/k) = 4.4
-(measured best 4, 1.75x over M=1). Not yet in wheelbase/stallfinder/fit.py.
+(measured best 4, 1.75x over M=1). Now in wheelbase/stallfinder/fit.py: k*M used with >= 3 M when k > 0 and the 2-term fit misses by > 5%; with k > 0 a smaller M can be recommended.
+T4 comms blocks (user run): results/stalls_comms_t4_summary.md. Sim loop only 3-22% of warm time on GPU;
+stalls are stimulus generation (Hamming 94% at 64K lanes), synth (FIR), Python checker (scrambler 64K),
+plus ~1.7 s one-time CUDA/JIT start. No batching gain anywhere.

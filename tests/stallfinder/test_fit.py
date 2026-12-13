@@ -20,3 +20,13 @@ def test_recommend_m():
 
 def test_ceilings():
     assert fix_ceiling(10, 9) == pytest.approx(10) and amdahl(10, 4, 1) == pytest.approx(10 / 7)
+
+def test_u_curve_uses_k_term_and_recommends_minimum():
+    c, s, k = 0.030, 0.107, 0.0055  # airflow CPU fit: best M = sqrt(s/k) ~ 4.4
+    f = fit_launch_cost({m: c + s / m + k * m for m in (1, 2, 16)})
+    assert f["k"] == pytest.approx(k, rel=1e-6) and f["c"] == pytest.approx(c, rel=1e-6)
+    assert recommend_m(f["n_rec"], f["s"], f["k"]) == 4
+
+def test_monotone_curve_keeps_k_zero():
+    f = fit_launch_cost({m: 100e-6 + 450e-6 / m for m in (1, 4, 16)})
+    assert f["k"] == 0.0 and recommend_m(f["n_rec"], f["s"], f["k"]) == 41
