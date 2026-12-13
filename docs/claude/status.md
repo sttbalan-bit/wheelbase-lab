@@ -44,7 +44,16 @@ code state, or plans** (keep short; move old items to the Done log).
   step's blocks) predicts poorly; that, not the wheelbase idea, limits real decode.
   `tools/real_ab.py` built and self-checked.
 
+- **Oracle ceiling (CPU, 0.5B, 2K/4K):** removing every cold wakeup saves at most
+  1.05–1.13×. Prefetch arms B/C only reach ~1/3 of that → ties. CPU prefetch work stopped;
+  passkey + margin sweep shelved. Redesign: wheelbase as a measuring tool (stall share,
+  oracle ceiling) and the N_rec/eta formula tested in gysim (see below).
+
 ## Next steps
+0. **gysim checks (user-approved 2026-12-13):** (a) monitor on vs off run time; (b) flush vs
+   backpressure+skid: formula N_rec/eta vs monitor; (c) cycles-per-launch sweep M: fit
+   eta = M/(M+N_rec), predict an unmeasured M. Env: `E:\gpu-yosys-sim\.venv`;
+   YoWASP cache moved to `D:\re-suite\cache\YoWASP` (user env `YOWASP_CACHE_DIR`).
 1. Run the scaling-workload sweep on T4 (cell in `workflows.md`) to see if the same
    trend holds, and how much steeper it is on GPU.
 2. ~~Real-model CPU grid A/B~~ done: all 6 cells tie (B/A 0.966–1.002×), cold cut only

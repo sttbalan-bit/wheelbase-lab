@@ -87,6 +87,8 @@ def main():
     ap.add_argument("--max-active", type=int, default=64)
     ap.add_argument("--margin", type=int, default=4,
                     help="arm C: margin next-block predictor stages this many blocks/step (0 = skip arm C)")
+    ap.add_argument("--oracle", action="store_true",
+                    help="arms A vs O (every block pre-decompressed, zero wakeups): the prefetch ceiling")
     ap.add_argument("--no-ref", action="store_true", help="skip the fp16 reference arm")
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--self-check", action="store_true")
@@ -121,14 +123,25 @@ def main():
     def fwd(ids, cache):
         return model(ids.to(model.device), past_key_values=cache, use_cache=True).logits
 
-    def tiered(ctx, sal, skid_on, margin=0):
+    def tiered(ctx, sal, skid_on, margin=0, oracle=False):
         cls, extra = (MarginCache, {"margin": margin}) if margin else (TieredComaCache, {})
         return cls(**extra,
             num_layers=cfg.num_hidden_layers, num_kv_heads=cfg.num_key_value_heads,
             head_dim=head_dim, sink_size=16, block_size=16, max_seq_len=ctx + a.decode + 16,
             salience_ratio=sal, enable_tiered_arena=True, use_skid_buffer=skid_on,
             prefetch_blocks=a.prefetch, skid_capacity=a.skid_cap,
-            max_active_blocks=a.max_active, full_materialization=False)
+            # oracle: room for every block, so prewarm() can make all of them resident
+            max_active_blocks=(ctx // BLOCK + 8) if oracle else a.max_active,
+            full_materialization=False)
+
+    def prewarm(cache):
+        """Oracle: decompress every block into the arena before timing, so no step can wake
+        a cold block. Selection, gather and attention stay exactly as in arm A, so A/O is
+        the most any prefetcher could ever save (the wakeup-stall ceiling)."""
+        ar = cache._arena
+        for l in range(cfg.num_hidden_layers):
+            ar.access_blocks(l, list(range(ar.total_blocks)), use_skid_buffer=False)
+        return cache
 
     def fill(pre, cache):
         for i, layer in enumerate(pre.layers):
@@ -206,10 +219,16 @@ def main():
                 ref["phases"] = phase_stats(reps, info["phases"])
         for sal in a.salience:
             arms = {}
-            plan = [("A_off", False, 0), ("B_on", True, 0)] + ([("C_margin", True, a.margin)] if a.margin else [])
-            for name, skid_on, margin in plan:
-                reps = [run_arm(pre, lambda: fill(pre, tiered(ctx, sal, skid_on, margin)), cont, kblocks)
-                        for _ in range(a.repeats)]
+            if a.oracle:
+                plan = [("A_off", False, 0, False), ("O_oracle", False, 0, True)]
+            else:
+                plan = [("A_off", False, 0, False), ("B_on", True, 0, False)] + \
+                       ([("C_margin", True, a.margin, False)] if a.margin else [])
+            for name, skid_on, margin, oracle in plan:
+                def make():
+                    c = fill(pre, tiered(ctx, sal, skid_on, margin, oracle))
+                    return prewarm(c) if oracle else c
+                reps = [run_arm(pre, make, cont, kblocks) for _ in range(a.repeats)]
                 ms = [r["ms_median"] for r in reps]
                 arms[name] = {"ms_median": round(st.median(ms), 2),
                               "ms_spread": round(max(ms) - min(ms), 2),
@@ -239,14 +258,25 @@ def main():
                 return round(100 * (A["cold_per_step"] - X["cold_per_step"]) / A["cold_per_step"], 1) \
                     if A["cold_per_step"] else None
 
-            B = arms["B_on"]
             cell = {"ctx": ctx, "salience": sal, "prefill_s": round(prefill_s, 2),
                     "ref_fp16": ref and {"ms_median": round(ref["ms_median"], 2), "nll": round(ref["nll"], 4)},
-                    "arms": arms, "b_vs_a_speedup_x": round(A["ms_median"] / B["ms_median"], 3),
-                    "cold_reduction_pct": cold_cut(B), "gate_wakeups": gate, "verdict": judge(B, "B")}
+                    "arms": arms, "gate_wakeups": gate}
             line = (f"ctx={ctx} sal={sal}: A {A['ms_median']}ms (+/-{A['ms_spread']}, wake {A['wakeup_rate_pct']}%, "
-                    f"{A['cold_per_step']} cold/step) | B {B['ms_median']}ms (+/-{B['ms_spread']}) "
-                    f"B/A {cell['b_vs_a_speedup_x']}x cold -{cell['cold_reduction_pct']}% {cell['verdict']}")
+                    f"{A['cold_per_step']} cold/step)")
+            if "O_oracle" in arms:
+                O = arms["O_oracle"]
+                # the oracle must never wake a block, else it is not an upper bound
+                cell.update(oracle_ceiling_x=round(A["ms_median"] / O["ms_median"], 3),
+                            oracle_saved_ms=round(A["ms_median"] - O["ms_median"], 2),
+                            gate_oracle_no_wakeups=O["wakeup_rate_pct"] == 0, verdict=judge(O, "O"))
+                line += (f" | O {O['ms_median']}ms (+/-{O['ms_spread']}, wake {O['wakeup_rate_pct']}%) "
+                         f"ceiling A/O {cell['oracle_ceiling_x']}x ({cell['oracle_saved_ms']} ms) {cell['verdict']}")
+            if "B_on" in arms:
+                B = arms["B_on"]
+                cell.update(b_vs_a_speedup_x=round(A["ms_median"] / B["ms_median"], 3),
+                            cold_reduction_pct=cold_cut(B), verdict=judge(B, "B"))
+                line += (f" | B {B['ms_median']}ms (+/-{B['ms_spread']}) "
+                         f"B/A {cell['b_vs_a_speedup_x']}x cold -{cell['cold_reduction_pct']}% {cell['verdict']}")
             if "C_margin" in arms:
                 C = arms["C_margin"]
                 cell.update(c_vs_a_speedup_x=round(A["ms_median"] / C["ms_median"], 3),
@@ -283,7 +313,7 @@ def main():
 
     out = {"harness": "real_ab", "config": {k: getattr(a, k) for k in (
         "model", "device", "ctx", "salience", "decode", "warmup", "repeats", "workload",
-        "depth", "recall_at", "prefetch", "skid_cap", "max_active", "margin", "threads")}, "cells": cells}
+        "depth", "recall_at", "prefetch", "skid_cap", "max_active", "margin", "oracle", "threads")}, "cells": cells}
     path = os.path.join(REPO, a.out)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:

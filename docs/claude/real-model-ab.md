@@ -128,6 +128,36 @@ Qwen2.5-0.5B fp32 on CPU, 4 threads, MuSiQue, 128 teacher-forced steps (8 warmup
   between 2K and 4K on this CPU.
 - Takeaway: on a real model the shipped prefetch rule is the weak link, which is why arm C exists.
 
+## Oracle ceiling (2026-12-13) — `results/oracle_cpu.json`, `real_ab.py --oracle`
+Arm O decompresses every block into the arena before timing (`prewarm`), so no step can
+wake a cold block; selection, gather and attention are the same as A. **A/O = the most
+any prefetcher can ever save.** O woke 0 blocks in every cell (gate passed).
+
+| ctx | sal | A ms (±) | O ms (±) | fp16 ms | ceiling A/O | saved ms/token |
+|---|---|---|---|---|---|---|
+| 2K | 0.05 | 161.7 (2.5) | 154.2 (1.2) | 157.0 | 1.049× (tie) | 7.5 |
+| 2K | 0.10 | 171.6 (7.3) | 155.7 (3.8) | 157.0 | 1.102× | 15.8 |
+| 2K | 0.20 | 182.4 (15.5) | 160.8 (2.7) | 157.0 | 1.134× | 21.6 |
+| 4K | 0.05 | 169.9 (2.5) | 156.0 (0.9) | 175.6 | 1.089× | 13.9 |
+| 4K | 0.10 | 177.2 (1.6) | 161.4 (2.2) | 175.6 | 1.098× | 15.8 |
+| 4K | 0.20 | 181.3 (0.9) | 170.7 (6.2) | 175.6 | 1.062× | 10.6 |
+
+- **Ceiling 1.05–1.13×.** My earlier estimate from the A-vs-fp16 gap (≤ ~3%) was wrong:
+  sparse attention savings were hiding part of the wakeup cost.
+- **Why every prefetch arm tied:** the gain ≈ ceiling × share of wakeups avoided, minus
+  staging cost. C avoided ~37% → ~3–4% gross, under the 5% bar. B (~11%) → ~1%.
+  To clear 5% a predictor needs most wakeups avoided at near-zero staging cost.
+- **Side result:** with wakeups removed, tiered sparse decode beats dense fp16 at 4K
+  (156–171 vs 176 ms).
+
+**Arm C partial grid (stopped after 3 of 6 cells, 2026-12-13; log only):**
+2K / sal 0.05 / 0.10 / 0.20: C avoided 33.1 / 36.6 / 37.0% of cold wakeups (B 14.3 / 10.6
+/ 11.4%); C/A 0.926 / 1.032 / 1.039×, B/A 0.984 / 1.018 / 1.026×; all ties.
+
+**Decision (2026-12-13):** prefetch-rule work on CPU stops here (passkey grid and margin
+sweep not run). The wheelbase is being redesigned as a measuring tool: stall share +
+oracle ceiling, and the N_rec / eta formula tested where a knob changes M (gysim).
+
 ## Margin next-block predictor (built 2026-12-13) — arm C
 `tools/predictors.py`, a subclass of `TieredComaCache` (coma-kv not changed).
 - **Why the shipped rule misses:** it stages neighbours of the two lowest-id selected
