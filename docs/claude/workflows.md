@@ -126,6 +126,16 @@ for f in sorted(glob.glob("/content/results/scaling_*.json")):
           f"{max(r['eta_gain_x'] for r in R):>8.3f}x | {max(fin) if fin else 'inf':>10}")
 ```
 
+## CPU real-model grid with arm C (local)
+Same grid as `results/real_ab_cpu.json` (2K/4K × salience 0.05/0.10/0.20 × 3 repeats),
+plus arm C. A and B are re-run in the same session as controls; the fp16 arm is
+skipped (`--no-ref`) because C does not change it. Run alone: no other CPU jobs.
+```
+python -u tools/real_ab.py --self-check           # ~1 min: A/B/C at 512 ctx
+python -u tools/real_ab.py --no-ref --out results/real_ab_cpu_c.json
+```
+`-u` makes the per-cell lines show up in the log as they finish.
+
 ## Colab T4 real-model A/B (`real_ab.py`)
 Qwen2.5-0.5B, wheelbase off (A) vs on (B) vs plain fp16 (R), salience 0.05/0.10/0.20,
 3 repeats. 2K/4K match the CPU grid (hardware comparison); 8K/16K test longer
