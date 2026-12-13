@@ -37,17 +37,26 @@ def _load_coma_kv(path):
 
 def run_arm(ctx_len, num_layers, num_kv_heads, num_q_heads, head_dim, block_size,
             num_steps, device, inject_ecc, budget, ema_alpha, prefetch_blocks,
-            skid_capacity, use_skid):
+            skid_capacity, use_skid, workload="multihop", rho=0.5):
     total_blocks = ctx_len // block_size
     dtype = torch.float16 if device == "cuda" else torch.float32
     torch.manual_seed(42)
     k_blocks = torch.randn((total_blocks, num_kv_heads, block_size, head_dim), dtype=dtype)
     v_blocks = torch.randn((total_blocks, num_kv_heads, block_size, head_dim), dtype=dtype)
 
-    hot_ids, warm_ids, adjacency, step_schedule, anchor_schedule, anchors = build_multihop_workload(
-        total_blocks=total_blocks, num_hot=16, num_steps=num_steps,
-        prefetch_blocks=prefetch_blocks, use_skid_buffer=use_skid,
-    )
+    meta = {"hops": 2}
+    if workload == "scaling":
+        from workloads import build_scaling_workload
+        hot_ids, warm_ids, adjacency, step_schedule, anchor_schedule, anchors, meta = build_scaling_workload(
+            total_blocks=total_blocks, num_hot=16, num_steps=num_steps,
+            prefetch_blocks=prefetch_blocks, use_skid_buffer=use_skid,
+            hops_per_1k_tokens=rho, block_size=block_size,
+        )
+    else:
+        hot_ids, warm_ids, adjacency, step_schedule, anchor_schedule, anchors = build_multihop_workload(
+            total_blocks=total_blocks, num_hot=16, num_steps=num_steps,
+            prefetch_blocks=prefetch_blocks, use_skid_buffer=use_skid,
+        )
     arena = TieredStaticArena(
         num_layers=num_layers, total_blocks=total_blocks, block_size=block_size,
         num_kv_heads=num_kv_heads, head_dim=head_dim, group_size=32,
@@ -84,6 +93,7 @@ def run_arm(ctx_len, num_layers, num_kv_heads, num_q_heads, head_dim, block_size
         use_skid_buffer=use_skid, anchor_schedule=anchor_schedule,
     )
     arena.close()
+    summary["workload_meta"] = meta
     return summary
 
 
@@ -94,19 +104,24 @@ def sweep(args):
         common = dict(ctx_len=args.ctx, num_layers=args.layers, num_kv_heads=args.kv_heads,
                       num_q_heads=args.q_heads, head_dim=args.head_dim, block_size=args.block_size,
                       num_steps=args.steps, device=args.device, inject_ecc=not args.no_ecc_inject,
-                      budget=budget, ema_alpha=ema, prefetch_blocks=pf, skid_capacity=cap)
+                      budget=budget, ema_alpha=ema, prefetch_blocks=pf, skid_capacity=cap,
+                      workload=args.workload, rho=args.rho)
         off = run_arm(use_skid=False, **common)
         on = run_arm(use_skid=True, **common)
         e0, e1 = off["decode_efficiency_eta_pct"], on["decode_efficiency_eta_pct"]
         n0, n1 = off["worst_pickup_n_rec_tokens"], on["worst_pickup_n_rec_tokens"]
+        hops = off["workload_meta"]["hops"]
         runs.append({
+            "hops": hops, "capped": off["workload_meta"].get("capped", False),
+            "events_off": off.get("resuscitation_events"), "events_on": on.get("resuscitation_events"),
             "budget": budget, "ema_alpha": ema, "prefetch_blocks": pf, "skid_capacity": cap,
             "eta_off": e0, "eta_on": e1, "eta_gain_x": round(e1 / e0, 3) if e0 else None,
             "worst_nrec_off": n0, "worst_nrec_on": n1,
             "stall_reduction_x": round(n0 / n1, 2) if n1 else float("inf"),
             "budget_violations_on": on.get("budget_violations"),
         })
-        print(f"[{i}/{len(grid)}] budget={budget} ema={ema} pf={pf} cap={cap} -> "
+        print(f"[{i}/{len(grid)}] hops={hops} events {runs[-1]['events_off']}/{runs[-1]['events_on']} "
+              f"budget={budget} ema={ema} pf={pf} cap={cap} -> "
               f"eta {e0:.1f}->{e1:.1f} ({runs[-1]['eta_gain_x']}x), "
               f"stall {n0:.2f}->{n1:.2f} ({runs[-1]['stall_reduction_x']}x)")
     assert runs and "eta_gain_x" in runs[0], "sweep produced no usable runs"
@@ -129,6 +144,10 @@ def main():
     ap.add_argument("--prefetch", type=int, nargs="+", default=[1, 2])
     ap.add_argument("--skid-caps", type=int, nargs="+", default=[2, 8])
     ap.add_argument("--no-ecc-inject", action="store_true")
+    ap.add_argument("--workload", default="multihop", choices=["multihop", "scaling"],
+                    help="multihop: fixed 2 hops (coma-kv); scaling: hops grow with context")
+    ap.add_argument("--rho", type=float, default=0.5,
+                    help="scaling workload: hops per 1K tokens")
     ap.add_argument("--self-check", action="store_true")
     ap.add_argument("--out", default="results/tune_wheelbase_cpu.json")
     args = ap.parse_args()
@@ -148,7 +167,8 @@ def main():
         "harness": "tune_wheelbase",
         "config": {k: getattr(args, k) for k in
                    ("device", "ctx", "layers", "steps", "kv_heads", "q_heads",
-                    "head_dim", "block_size", "budgets", "emas", "prefetch", "skid_caps")},
+                    "head_dim", "block_size", "budgets", "emas", "prefetch", "skid_caps",
+                    "workload", "rho")},
         "note": ("max_rec_token_equiv affects only budget_violations (reporting threshold), "
                  "not eta/worst_nrec. Real knobs: ema_alpha, prefetch_blocks, skid_capacity."),
         "runs": runs,

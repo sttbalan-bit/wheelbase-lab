@@ -78,5 +78,53 @@ print("\nResults: results/tune_wheelbase_t4_ctx*.json (on the Colab VM).")
 #   f"git push https://{TOKEN}@github.com/sttbalan-bit/wheelbase-lab.git main", shell=True)
 ```
 
+## Colab T4 scaling-workload sweep
+Tests whether the wheelbase gain grows when wakeups grow. (a) context 8K/16K/32K at
+rho=0.5 (4/8/16 hops); (b) rho 0.25/0.5/1.0 at 16K. Clones wheelbase-lab if the
+token can, else asks to upload `tools/tune_wheelbase.py` + `tools/workloads.py`.
+
+```python
+# ── Wheelbase scaling-workload sweep (T4) ──
+from google.colab import userdata, files
+import os, sys, subprocess, json, glob, statistics as st
+TOKEN = userdata.get("GITHUB_TOKEN")
+os.chdir("/content")
+for repo in ("coma-kv", "wheelbase-lab"):
+    os.system(f"rm -rf {repo}")
+    os.system(f"git clone -q https://{TOKEN}@github.com/sttbalan-bit/{repo}.git")
+assert os.path.isdir("/content/coma-kv"), "coma-kv clone failed"
+if os.path.isdir("/content/wheelbase-lab/tools"):
+    TOOLS = "/content/wheelbase-lab/tools"
+else:
+    print("wheelbase-lab not cloneable with this token -> upload tune_wheelbase.py AND workloads.py")
+    os.makedirs("/content/tools", exist_ok=True); os.chdir("/content/tools"); files.upload(); os.chdir("/content")
+    TOOLS = "/content/tools"
+assert os.path.exists(f"{TOOLS}/workloads.py"), "workloads.py missing"
+os.system("nvidia-smi -L")
+
+GRID = ["--emas", "0.05", "0.15", "--prefetch", "1", "2", "--skid-caps", "2", "8"]
+def run(ctx, rho, tag):
+    out = f"/content/results/scaling_{tag}.json"
+    r = subprocess.run([sys.executable, f"{TOOLS}/tune_wheelbase.py", "--device", "cuda",
+        "--coma-kv", "/content/coma-kv", "--workload", "scaling", "--rho", str(rho),
+        "--ctx", str(ctx), "--layers", "28", "--steps", "128", "--budgets", "1.5", *GRID,
+        "--out", out], capture_output=True, text=True)
+    print(f"--- {tag} (ctx={ctx}, rho={rho}) rc={r.returncode}"); print(r.stdout[-600:] or r.stderr[-1500:])
+
+for ctx in (8192, 16384, 32768): run(ctx, 0.5, f"ctx{ctx}_rho0.5")      # (a) context sweep
+for rho in (0.25, 1.0):          run(16384, rho, f"ctx16384_rho{rho}")   # (b) density sweep
+
+print("\n==== scaling summary ====")
+print(f"{'tag':>20} | hops | events off/on | gate | mean eta_off | mean gain | best gain | best stall/")
+for f in sorted(glob.glob("/content/results/scaling_*.json")):
+    d = json.load(open(f)); R = d["runs"]; h = R[0]["hops"]
+    eo, en = R[0]["events_off"], R[0]["events_on"]
+    gate = "PASS" if (eo >= 1.5 * h and en <= 1.25 * h) else "FAIL"
+    fin = [r["stall_reduction_x"] for r in R if r["stall_reduction_x"] != float("inf")]
+    print(f"{os.path.basename(f)[8:-5]:>20} | {h:>4} | {eo:>5}/{en:<5} | {gate} | "
+          f"{st.mean(r['eta_off'] for r in R):>12.1f} | {st.mean(r['eta_gain_x'] for r in R):>8.3f}x | "
+          f"{max(r['eta_gain_x'] for r in R):>8.3f}x | {max(fin) if fin else 'inf':>10}")
+```
+
 ## Git
 - Commit/push only when asked. Message style: `Area: what changed`.
