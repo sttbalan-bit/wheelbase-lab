@@ -186,5 +186,60 @@ for f in sorted(glob.glob("/content/results/real_ab_t4_ctx*.json"), key=lambda p
 Paste the summary block back; the per-ctx JSONs can be downloaded with
 `files.download(...)` if the full repeats are wanted.
 
+## Colab T4 arm-C margin sweep
+How many near-miss blocks should the margin predictor stage per step? Sweeps
+`--margin` 1/2/4/8 (skid capacity 8) and 16 (skid capacity 16) at 4K and 16K,
+salience 0.05/0.10. Each run re-measures A and B as same-session controls (B changes
+with skid capacity; noted in the table). fp16 skipped. Run after the main T4 cell, or
+alone: it clones and checks the same things.
+
+```python
+# ── Wheelbase arm-C margin sweep (T4) ──
+from google.colab import userdata, files
+import os, sys, subprocess, json, glob
+TOKEN = userdata.get("GITHUB_TOKEN")
+os.chdir("/content")
+for repo in ("coma-kv", "wheelbase-lab"):
+    os.system(f"rm -rf {repo}")
+    os.system(f"git clone -q https://{TOKEN}@github.com/sttbalan-bit/{repo}.git")
+assert os.path.exists("/content/coma-kv/musique_ans_v1.0_dev.jsonl"), "coma-kv clone failed"
+if os.path.isdir("/content/wheelbase-lab/tools"):
+    TOOLS = "/content/wheelbase-lab/tools"
+else:
+    print("wheelbase-lab not cloneable with this token -> upload tools/real_ab.py AND tools/predictors.py")
+    os.makedirs("/content/tools", exist_ok=True); os.chdir("/content/tools"); files.upload(); os.chdir("/content")
+    TOOLS = "/content/tools"
+assert all(os.path.exists(f"{TOOLS}/{n}") for n in ("real_ab.py", "predictors.py")), "upload both files"
+os.system('pip -q install "transformers>=4.56"')
+os.system("nvidia-smi -L")
+
+SWEEP = [(1, 8), (2, 8), (4, 8), (8, 8), (16, 16)]          # (margin, skid capacity)
+for margin, cap in SWEEP:
+    out = f"/content/results/margin_t4_m{margin}_cap{cap}.json"
+    r = subprocess.run([sys.executable, f"{TOOLS}/real_ab.py", "--device", "cuda",
+        "--coma-kv", "/content/coma-kv", "--ctx", "4096", "16384", "--salience", "0.05", "0.10",
+        "--margin", str(margin), "--skid-cap", str(cap), "--no-ref", "--out", out],
+        capture_output=True, text=True)
+    print(f"--- margin={margin} cap={cap} rc={r.returncode}")
+    print(r.stdout[-1200:] if r.returncode == 0 else r.stderr[-2500:])
+
+print("\n==== arm-C margin sweep (T4) ====")
+print(f"{'ctx':>6} {'sal':>5} {'m':>3} {'cap':>4} | {'A ms':>7} {'B ms':>7} {'C ms':>7} | cold/st A | "
+      f"B cold-% | C cold-% | C hits | B/A    | C/A    | NLL A/C         | verdict C")
+rows = []
+for f in glob.glob("/content/results/margin_t4_m*_cap*.json"):
+    d = json.load(open(f)); m, cap = d["config"]["margin"], d["config"]["skid_cap"]
+    rows += [(c["ctx"], c["salience"], m, cap, c) for c in d["cells"]]
+for ctx, sal, m, cap, c in sorted(rows, key=lambda r: r[:4]):
+    A, B, C = c["arms"]["A_off"], c["arms"]["B_on"], c["arms"]["C_margin"]
+    print(f"{ctx:>6} {sal:>5} {m:>3} {cap:>4} | {A['ms_median']:>7} {B['ms_median']:>7} {C['ms_median']:>7} | "
+          f"{A['cold_per_step']:>9} | {c['cold_reduction_pct']!s:>8} | {c['c_cold_reduction_pct']!s:>8} | "
+          f"{C['skid_hits']:>6} | {c['b_vs_a_speedup_x']:>5}x | {c['c_vs_a_speedup_x']:>5}x | "
+          f"{A['nll']}/{C['nll']} | {c['verdict_c']}")
+```
+Paste the summary block back. The best margin is the one with the highest C/A at a
+non-tie verdict; if every row ties, the cold-% column still shows which margin
+predicts best.
+
 ## Git
 - Commit/push only when asked. Message style: `Area: what changed`.
