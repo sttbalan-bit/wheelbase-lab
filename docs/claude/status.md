@@ -27,8 +27,13 @@ code state, or plans** (keep short; move old items to the Done log).
   23–35× stall reduction, flat across 8K–32K context. Best prefetch is 1 block on T4,
   2 on CPU (configs differ, so not yet clean). See `docs/claude/experiments.md`.
 
+- **Matched CPU sweep (28L/128):** CPU best 1.16–1.24× vs T4 1.35–1.41× → GPU advantage
+  confirmed. Prefetch 1 vs 2 makes no difference (1.095× vs 1.099×); the earlier "flip"
+  was noise. No tuning knob matters beyond noise — on/off is what counts.
+
 ## Next steps
-1. Matched CPU sweep (28L / 128 steps) to confirm the prefetch flip is hardware, not config.
+1. Run the scaling-workload sweep on T4 (cell in `workflows.md`) — does the gain grow
+   with wakeup count? Then the same on CPU.
 2. Long-context sparse real-model A/B (CPU + Colab T4), **wall-clock tok/s**, in the
    stall-bound regime; map where the wheelbase crosses from overhead to accelerator.
 3. **Pull the T4 raw JSON** (`colab_wheelbase_ab.json`) off the Colab VM into

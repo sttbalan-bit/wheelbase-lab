@@ -94,6 +94,26 @@ skid-capacity); `results/tune_wheelbase_cpu.json`.
   hardware comparison.
 - `ema_alpha=0.05` (a slow, stable baseline) wins at 2 of 3 contexts.
 
+## Matched CPU sweep (28L / 128 steps, same grid as T4) — 2026-12-13
+`results/tune_wheelbase_cpu28_ctx{8192,16384,32768}.json` (full grid, 18 settings each).
+
+| ctx | CPU best gain | T4 best gain | CPU mean gain prefetch 1 vs 2 |
+|---|---|---|---|
+| 8K | 1.175× | 1.406× | 1.102× vs 1.108× |
+| 16K | 1.163× | 1.348× | 1.107× vs 1.096× |
+| 32K | 1.241× | 1.370× | 1.076× vs 1.093× |
+
+- **GPU beats CPU on equal settings:** T4 best 1.35–1.41× vs CPU best 1.16–1.24×
+  (CPU mean over all settings 1.10×, range 1.01–1.24×). The hardware gap is real.
+- **The prefetch "flip" was noise.** On matched CPU runs prefetch 1 vs 2 averages
+  1.095× vs 1.099× — no difference. The earlier "2 blocks best on CPU" came from a
+  single best-of pick. T4's "1 block best" is also a best-of pick (full T4 grid not
+  available), so there is no evidence prefetch depth matters on either device.
+- **No knob matters on CPU:** mean gain by ema 1.086–1.103×, by skid capacity
+  1.093–1.102×, by prefetch 1.095–1.099×. All within noise. The benefit is the
+  wheelbase being **on**, not how it is tuned.
+- CPU worst-stall reduction swings 22–80× between contexts — too noisy to headline.
+
 ## Context-scaling wakeup workload (designed 2026-12-13)
 `tools/workloads.py: build_scaling_workload` (same return shape as coma-kv's
 `build_multihop_workload`, plus a `meta` dict). Self-check: `python tools/workloads.py`.
