@@ -42,6 +42,8 @@ def sim_loop(s, prog, lanes, device, stim, record, name="sim"):
         stim = {k: v.to(device) for k, v in stim.items()}
     n = next(iter(stim.values())).shape[0]
     with s.loop(name, cycles=n, m=n) as lp:
-        outs = [sim.run({k: v[i:i + lp.m] for k, v in stim.items()}, clock="clk", record=record)
-                for i in range(0, n, lp.m)]
-        return {r: torch.cat([o[r] for o in outs]).cpu() for r in record}
+        outs = []
+        for i in range(0, n, lp.m):  # each chunk's records go to the CPU at once: GPU holds one chunk
+            o = sim.run({k: v[i:i + lp.m] for k, v in stim.items()}, clock="clk", record=record)
+            outs.append({r: o[r].cpu() for r in record})
+        return {r: torch.cat([o[r] for o in outs]) for r in record}

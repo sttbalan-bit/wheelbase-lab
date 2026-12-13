@@ -390,7 +390,7 @@ for H, Wd in ((48, 128), (192, 512)):
 ```
 Paste back the self-check line and both reports. Batching = M angle cases per tensor; current M = 1.
 
-## Colab T4: Doppler wheelbase skid buffer in gysim (horizon sweep + stall finder)
+## Colab T4: Doppler wheelbase skid buffer in gysim, original + retimed (horizon sweep + stall finder)
 ```python
 # ── skid buffer (T4) ──
 from google.colab import userdata
@@ -400,9 +400,11 @@ os.system(f"rm -rf gpu-yosys-sim; git clone -q https://{T}@github.com/sttbalan-b
 os.system(f"rm -rf wheelbase-lab; git clone -q -b stall-finder https://{T}@github.com/sttbalan-bit/wheelbase-lab.git")
 os.system("pip -q install -e /content/gpu-yosys-sim -e /content/wheelbase-lab yowasp-yosys")
 W = "/content/wheelbase-lab"
-r = subprocess.run([sys.executable, "examples/gysim_skid_stalls.py", "--lanes", "65536", "--depths", "2", "3", "4", "5",
-                    "--device", "cuda", "--out", "results/skid_research_t4.json"], cwd=W, capture_output=True, text=True)
-print("===== horizon sweep 64K lanes"); print(r.stdout[-1500:] or r.stderr[-1500:])
+# 8192 lanes = 4096 lags per design and depth; 3122 cycles each (64K lanes ran out of GPU memory)
+r = subprocess.run([sys.executable, "examples/gysim_skid_stalls.py", "--lanes", "8192", "--designs", "orig", "retimed",
+                    "--depths", "2", "3", "4", "5", "--device", "cuda", "--out", "results/skid_research_t4.json"],
+                   cwd=W, capture_output=True, text=True)
+print("===== horizon sweep 8K lanes (exact lanes / lanes)"); print(r.stdout[-1500:] or r.stderr[-1500:])
 for lanes in (4096, 65536):
     out = f"results/stalls_skid_t4_{lanes}.json"
     subprocess.run([sys.executable, "-m", "wheelbase.stallfinder", "run", "examples/gysim_skid_stalls.py",

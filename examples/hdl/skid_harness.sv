@@ -1,9 +1,11 @@
 // Synthesizable test harness (replaces the Icarus testbench): a producer that sends burst_i
 // words numbered 0,1,2,..., an always-ready consumer, and a scoreboard that checks every
-// popped word arrives in order. NOBUF=1 swaps in the no-buffer baseline.
+// popped word arrives in order. NOBUF=1 swaps in the no-buffer baseline; RETIMED=1 uses the
+// retimed design (doppler_wheelbase_skid_min).
 module skid_harness #(
     parameter int DEPTH_LOG2 = 3,
-    parameter int NOBUF      = 0
+    parameter int NOBUF      = 0,
+    parameter int RETIMED    = 0
 ) (
     input  logic                clk,
     input  logic                rst_n,
@@ -28,6 +30,12 @@ module skid_harness #(
                 .cons_valid_o(cv), .cons_ready_i(1'b1), .cons_data_o(cd), .doppler_stall_o(stall));
             assign bp_o  = pv && !pr;
             assign occ_o = '0;
+        end else if (RETIMED) begin : r
+            doppler_wheelbase_skid_min #(.DEPTH_LOG2(DEPTH_LOG2)) dut (
+                .clk(clk), .rst_n(rst_n), .skew_step_i(skew_step_i),
+                .prod_valid_i(pv), .prod_ready_o(pr), .prod_data_i({16'd0, sent_q}),
+                .cons_valid_o(cv), .cons_ready_i(1'b1), .cons_data_o(cd),
+                .occupancy_o(occ_o), .doppler_stall_o(stall), .backpressure_o(bp_o));
         end else begin : b
             doppler_wheelbase_skid #(.DEPTH_LOG2(DEPTH_LOG2)) dut (
                 .clk(clk), .rst_n(rst_n), .skew_step_i(skew_step_i),

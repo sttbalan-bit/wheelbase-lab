@@ -139,3 +139,10 @@ horizon ceil((L-1)*2^16/step) exact on 2048/2048 lags for L = 4, 8, 16, 32; ever
 Python reference; two DUT mutants caught. 60-word burst at 50% lag: no buffer 119 cycles, L4 114,
 L8 106, L16 90, L32 60. Streaming throughput 0.745 for all L (buffer delays the stall, no throughput).
 Stall finder CPU: sim 60%, baseline sim 35%, checker 5%; already batched, no gain (verified).
+Skid test now covers the user's retimed design too (registered NCO carry: horizon = formula + 1):
+exact on 2048/2048 lags for both designs at L = 4..32 (results/skid_research_cpu.json). Retimed is
+~1 cycle faster on 60-word bursts (e.g. 50% lag L8: 105 vs 106). Reference model now runs on a fixed
+4096-lane sample (horizon + scoreboard still checked on every lane); records move to CPU per chunk
+and designs are checked one at a time (the 64K-lane T4 sweep had run out of GPU memory).
+User's gysim_doppler_wheelbase_fusion.py: passes (bp 71), but its runner is not gysim (one torch op
+per gate, 1024 identical lanes, no data check): 0.04 M vs gysim 0.29 M lane-cycles/s on CPU.

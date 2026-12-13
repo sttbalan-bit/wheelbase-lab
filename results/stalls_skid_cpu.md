@@ -1,22 +1,22 @@
 # Stall finder report
 
-Biggest stall: sim (60.0%, ceiling 2.50x).
-Batching sim: already batched at M=722 (>= recommended M), no gain (verified).
+Biggest stall: sim (58.6%, ceiling 2.40x).
+Batching sim: already batched at M=723 (>= recommended M), no gain (verified).
 
-Warm total 7.257 s, unstaged -0.0%, timer overhead 2.5 us
+Warm total 8.198 s, unstaged 0.5%, timer overhead 2.5 us
 
 | stage | warm median s | spread s | share % | cold s | one-time s | flags |
 |---|---|---|---|---|---|---|
-| checker | 0.380 | 0.055 | 5.2 | 0.361 | -0.018 |  |
+| checker | 0.456 | 0.029 | 5.6 | 0.435 | -0.021 |  |
 | compile | 0.002 | 0.000 | 0.0 | 0.002 | 0.000 |  |
-| setup | 0.002 | 0.000 | 0.0 | 0.004 | 0.002 |  |
-| setup_sim_nobuf | 0.001 | 0.001 | 0.0 | 0.001 | 0.000 |  |
-| sim | 4.356 | 0.367 | 60.0 | 4.363 | 0.006 |  |
-| sim_nobuf | 2.513 | 0.037 | 34.6 | 2.595 | 0.082 |  |
-| stimulus | 0.006 | 0.001 | 0.1 | 0.011 | 0.005 |  |
+| setup | 0.001 | 0.000 | 0.0 | 0.001 | -0.000 |  |
+| setup_sim_nobuf | 0.001 | 0.000 | 0.0 | 0.003 | 0.002 |  |
+| sim | 4.782 | 0.346 | 58.6 | 4.801 | 0.019 |  |
+| sim_nobuf | 2.911 | 0.101 | 35.7 | 2.948 | 0.037 |  |
+| stimulus | 0.003 | 0.002 | 0.0 | 0.005 | 0.002 |  |
 | synth | 0.000 | 0.000 | 0.0 | 0.000 | -0.000 |  |
 
-Ties: setup ~ setup_sim_nobuf
+Ties: stimulus ~ compile; compile ~ setup; setup ~ setup_sim_nobuf
 
-Loop sim: status verified, c=0.006657, s=0.000479, residual 4.0%
+Loop sim: status verified, c=0.00636, s=0.0007709, residual 2.5%
 
