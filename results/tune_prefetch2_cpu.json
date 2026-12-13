@@ -1,0 +1,129 @@
+{
+  "settings": {
+    "device": "auto",
+    "contexts": [
+      8192,
+      16384
+    ],
+    "layers": 8,
+    "kv_heads": 2,
+    "q_heads": 12,
+    "head_dim": 128,
+    "block_size": 16,
+    "steps": 64,
+    "prefetch_blocks": 2,
+    "no_ecc_inject": false,
+    "out": "e:/wheelbase-lab/results/tune_prefetch2_cpu.json"
+  },
+  "device": "cpu",
+  "contexts": {
+    "8192": {
+      "without_prefetch": {
+        "baseline_hot_tpot_ms": 3.365,
+        "decode_efficiency_eta_pct": 70.39,
+        "worst_pickup_n_rec_tokens": 5.41,
+        "resuscitation_events": 4,
+        "budget_violations": 2,
+        "steps_executed": 64,
+        "total_cold_blocks_resuscitated": 6,
+        "rs_ecc_events": 1,
+        "skid_hits": 0,
+        "alloc_retries": 0,
+        "physical_cache_bytes": 17498112,
+        "static_arena_bytes": 10485760,
+        "sampled_tokens_count": 64,
+        "skid_buffer": {
+          "prefetch_scheduled": 0,
+          "prefetch_blocks_staged": 0,
+          "skid_hits": 0,
+          "skid_misses": 4,
+          "skid_hit_rate_pct": 0.0
+        },
+        "fp16_baseline_mb": 64.0,
+        "physical_cache_mb": 16.688,
+        "total_resident_mb": 26.688,
+        "kv_saved_pct": 58.3
+      },
+      "with_warm_int4_skid_buffer": {
+        "baseline_hot_tpot_ms": 3.458,
+        "decode_efficiency_eta_pct": 86.54,
+        "worst_pickup_n_rec_tokens": 0.64,
+        "resuscitation_events": 2,
+        "budget_violations": 0,
+        "steps_executed": 64,
+        "total_cold_blocks_resuscitated": 2,
+        "rs_ecc_events": 1,
+        "skid_hits": 32,
+        "alloc_retries": 0,
+        "physical_cache_bytes": 17547264,
+        "static_arena_bytes": 10485760,
+        "sampled_tokens_count": 64,
+        "skid_buffer": {
+          "prefetch_scheduled": 2,
+          "prefetch_blocks_staged": 32,
+          "skid_hits": 2,
+          "skid_misses": 2,
+          "skid_hit_rate_pct": 50.0
+        },
+        "fp16_baseline_mb": 64.0,
+        "physical_cache_mb": 16.734,
+        "total_resident_mb": 26.734,
+        "kv_saved_pct": 58.23
+      }
+    },
+    "16384": {
+      "without_prefetch": {
+        "baseline_hot_tpot_ms": 3.031,
+        "decode_efficiency_eta_pct": 68.11,
+        "worst_pickup_n_rec_tokens": 5.77,
+        "resuscitation_events": 4,
+        "budget_violations": 2,
+        "steps_executed": 64,
+        "total_cold_blocks_resuscitated": 6,
+        "rs_ecc_events": 1,
+        "skid_hits": 0,
+        "alloc_retries": 0,
+        "physical_cache_bytes": 34275328,
+        "static_arena_bytes": 10485760,
+        "sampled_tokens_count": 64,
+        "skid_buffer": {
+          "prefetch_scheduled": 0,
+          "prefetch_blocks_staged": 0,
+          "skid_hits": 0,
+          "skid_misses": 4,
+          "skid_hit_rate_pct": 0.0
+        },
+        "fp16_baseline_mb": 128.0,
+        "physical_cache_mb": 32.688,
+        "total_resident_mb": 42.688,
+        "kv_saved_pct": 66.65
+      },
+      "with_warm_int4_skid_buffer": {
+        "baseline_hot_tpot_ms": 3.347,
+        "decode_efficiency_eta_pct": 85.13,
+        "worst_pickup_n_rec_tokens": 1.31,
+        "resuscitation_events": 2,
+        "budget_violations": 0,
+        "steps_executed": 64,
+        "total_cold_blocks_resuscitated": 2,
+        "rs_ecc_events": 1,
+        "skid_hits": 32,
+        "alloc_retries": 0,
+        "physical_cache_bytes": 34324480,
+        "static_arena_bytes": 10485760,
+        "sampled_tokens_count": 64,
+        "skid_buffer": {
+          "prefetch_scheduled": 2,
+          "prefetch_blocks_staged": 32,
+          "skid_hits": 2,
+          "skid_misses": 2,
+          "skid_hit_rate_pct": 50.0
+        },
+        "fp16_baseline_mb": 128.0,
+        "physical_cache_mb": 32.734,
+        "total_resident_mb": 42.734,
+        "kv_saved_pct": 66.61
+      }
+    }
+  }
+}

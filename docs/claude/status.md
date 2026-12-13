@@ -13,8 +13,21 @@ code state, or plans** (keep short; move old items to the Done log).
   - Artifacts: `results/wheelbase_ab_cpu_vs_t4.json`, `results/wheelbase_ab_cpu_28L.json`.
 - Analyzer `tools/wheelbase_ab.py` in place (`--self-test` passes).
 
+## Accelerator research (2026-12-13)
+- **Mechanism understood:** `eta` = share of stall time hidden (not raw throughput);
+  wheelbase helps only when decode is **stall-bound**. See `docs/claude/experiments.md`.
+- **Real-model reality check:** Qwen2.5-0.5B @2K ctx CPU shows `eta=100%` for all
+  configs (no cold-block wakeups) → skid prefetch is slightly *slower* there, not an
+  accelerator. The synthetic wins come from engineered stalls. Honest conclusion:
+  conditional accelerator (stall-bound regime only).
+- **CPU prefetch tuning:** 2-block ≳ 1-block on eta gain (1.24× vs 1.21×).
+  `results/tune_prefetch{1,2}_cpu.json`.
+
 ## Next steps
-1. **Pull the T4 raw JSON** (`colab_wheelbase_ab.json`) off the Colab VM into
+1. Build `tools/tune_wheelbase.py` to sweep budget/ema/prefetch/skid vs the engine.
+2. Long-context sparse real-model A/B (CPU + Colab T4), **wall-clock tok/s**, in the
+   stall-bound regime; map where the wheelbase crosses from overhead to accelerator.
+3. **Pull the T4 raw JSON** (`colab_wheelbase_ab.json`) off the Colab VM into
    `results/` — combined artifact currently embeds pasted numbers.
 2. **Adapt the core idea to a non-COMA-KV test** (first candidate: a gym/sim loop,
    where the speed-up was also seen) and run its with/without A/B.
