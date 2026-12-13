@@ -1,0 +1,201 @@
+{
+  "harness": "tune_wheelbase",
+  "config": {
+    "device": "cpu",
+    "ctx": 8192,
+    "layers": 8,
+    "steps": 64,
+    "kv_heads": 2,
+    "q_heads": 12,
+    "head_dim": 128,
+    "block_size": 16,
+    "budgets": [
+      1.5
+    ],
+    "emas": [
+      0.05,
+      0.15,
+      0.3
+    ],
+    "prefetch": [
+      1,
+      2
+    ],
+    "skid_caps": [
+      2,
+      8
+    ]
+  },
+  "note": "max_rec_token_equiv affects only budget_violations (reporting threshold), not eta/worst_nrec. Real knobs: ema_alpha, prefetch_blocks, skid_capacity.",
+  "runs": [
+    {
+      "budget": 1.5,
+      "ema_alpha": 0.05,
+      "prefetch_blocks": 1,
+      "skid_capacity": 2,
+      "eta_off": 72.15,
+      "eta_on": 86.62,
+      "eta_gain_x": 1.201,
+      "worst_nrec_off": 4.59,
+      "worst_nrec_on": 0.88,
+      "stall_reduction_x": 5.22,
+      "budget_violations_on": 0
+    },
+    {
+      "budget": 1.5,
+      "ema_alpha": 0.05,
+      "prefetch_blocks": 1,
+      "skid_capacity": 8,
+      "eta_off": 70.98,
+      "eta_on": 86.81,
+      "eta_gain_x": 1.223,
+      "worst_nrec_off": 4.73,
+      "worst_nrec_on": 0.6,
+      "stall_reduction_x": 7.88,
+      "budget_violations_on": 0
+    },
+    {
+      "budget": 1.5,
+      "ema_alpha": 0.05,
+      "prefetch_blocks": 2,
+      "skid_capacity": 2,
+      "eta_off": 68.87,
+      "eta_on": 85.75,
+      "eta_gain_x": 1.245,
+      "worst_nrec_off": 5.53,
+      "worst_nrec_on": 1.0,
+      "stall_reduction_x": 5.53,
+      "budget_violations_on": 0
+    },
+    {
+      "budget": 1.5,
+      "ema_alpha": 0.05,
+      "prefetch_blocks": 2,
+      "skid_capacity": 8,
+      "eta_off": 70.0,
+      "eta_on": 84.69,
+      "eta_gain_x": 1.21,
+      "worst_nrec_off": 4.92,
+      "worst_nrec_on": 0.98,
+      "stall_reduction_x": 5.02,
+      "budget_violations_on": 0
+    },
+    {
+      "budget": 1.5,
+      "ema_alpha": 0.15,
+      "prefetch_blocks": 1,
+      "skid_capacity": 2,
+      "eta_off": 71.64,
+      "eta_on": 85.06,
+      "eta_gain_x": 1.187,
+      "worst_nrec_off": 4.32,
+      "worst_nrec_on": 0.37,
+      "stall_reduction_x": 11.68,
+      "budget_violations_on": 0
+    },
+    {
+      "budget": 1.5,
+      "ema_alpha": 0.15,
+      "prefetch_blocks": 1,
+      "skid_capacity": 8,
+      "eta_off": 71.11,
+      "eta_on": 85.41,
+      "eta_gain_x": 1.201,
+      "worst_nrec_off": 4.8,
+      "worst_nrec_on": 0.59,
+      "stall_reduction_x": 8.14,
+      "budget_violations_on": 0
+    },
+    {
+      "budget": 1.5,
+      "ema_alpha": 0.15,
+      "prefetch_blocks": 2,
+      "skid_capacity": 2,
+      "eta_off": 69.9,
+      "eta_on": 85.35,
+      "eta_gain_x": 1.221,
+      "worst_nrec_off": 4.88,
+      "worst_nrec_on": 1.04,
+      "stall_reduction_x": 4.69,
+      "budget_violations_on": 0
+    },
+    {
+      "budget": 1.5,
+      "ema_alpha": 0.15,
+      "prefetch_blocks": 2,
+      "skid_capacity": 8,
+      "eta_off": 70.13,
+      "eta_on": 85.12,
+      "eta_gain_x": 1.214,
+      "worst_nrec_off": 5.14,
+      "worst_nrec_on": 1.36,
+      "stall_reduction_x": 3.78,
+      "budget_violations_on": 0
+    },
+    {
+      "budget": 1.5,
+      "ema_alpha": 0.3,
+      "prefetch_blocks": 1,
+      "skid_capacity": 2,
+      "eta_off": 73.76,
+      "eta_on": 86.63,
+      "eta_gain_x": 1.174,
+      "worst_nrec_off": 4.0,
+      "worst_nrec_on": 0.29,
+      "stall_reduction_x": 13.79,
+      "budget_violations_on": 0
+    },
+    {
+      "budget": 1.5,
+      "ema_alpha": 0.3,
+      "prefetch_blocks": 1,
+      "skid_capacity": 8,
+      "eta_off": 77.55,
+      "eta_on": 85.58,
+      "eta_gain_x": 1.104,
+      "worst_nrec_off": 4.04,
+      "worst_nrec_on": 0.86,
+      "stall_reduction_x": 4.7,
+      "budget_violations_on": 0
+    },
+    {
+      "budget": 1.5,
+      "ema_alpha": 0.3,
+      "prefetch_blocks": 2,
+      "skid_capacity": 2,
+      "eta_off": 69.11,
+      "eta_on": 85.11,
+      "eta_gain_x": 1.232,
+      "worst_nrec_off": 5.64,
+      "worst_nrec_on": 0.77,
+      "stall_reduction_x": 7.32,
+      "budget_violations_on": 0
+    },
+    {
+      "budget": 1.5,
+      "ema_alpha": 0.3,
+      "prefetch_blocks": 2,
+      "skid_capacity": 8,
+      "eta_off": 70.55,
+      "eta_on": 84.62,
+      "eta_gain_x": 1.199,
+      "worst_nrec_off": 4.92,
+      "worst_nrec_on": 0.99,
+      "stall_reduction_x": 4.97,
+      "budget_violations_on": 0
+    }
+  ],
+  "best_by_eta_gain": {
+    "budget": 1.5,
+    "ema_alpha": 0.05,
+    "prefetch_blocks": 2,
+    "skid_capacity": 2,
+    "eta_off": 68.87,
+    "eta_on": 85.75,
+    "eta_gain_x": 1.245,
+    "worst_nrec_off": 5.53,
+    "worst_nrec_on": 1.0,
+    "stall_reduction_x": 5.53,
+    "budget_violations_on": 0
+  }
+}

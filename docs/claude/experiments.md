@@ -60,7 +60,20 @@ tok/s with vs without the wheelbase:
 4. **Report** the regime boundary: at what context / wakeup-density does the
    wheelbase cross from overhead to net accelerator, on CPU vs GPU.
 
+## CPU tuning sweep (2026-12-13)
+`tools/tune_wheelbase.py`, synthetic 8L/8192/64-step, 12 settings (ema × prefetch ×
+skid-capacity); `results/tune_wheelbase_cpu.json`.
+- eta gains sit in a **tight, noisy band 1.10–1.25×** — every setting helps, none dominates.
+- Best eta gain **1.245×** at `ema=0.05, prefetch=2, cap=2`; best worst-stall reduction
+  **13.8×** at `ema=0.3, prefetch=1, cap=2` (but lower eta). Best-eta ≠ best-stall.
+- `prefetch=2` tends to raise eta; `ema_alpha` and `skid_capacity` effects are largely
+  within CPU-timing noise. **Confirmed:** `max_rec_token_equiv` changes only
+  `budget_violations`, not eta/stall (held at 1.5 here).
+- Takeaway: tuning is a second-order lever on CPU. The first-order question —
+  does it accelerate **real** decode — needs the long-context/GPU leg below.
+
 ## TODO
-- [ ] `tools/tune_wheelbase.py` — sweep budget/ema/prefetch/skid against the engine.
+- [x] `tools/tune_wheelbase.py` — sweeps budget/ema/prefetch/skid against the engine.
+- [ ] Run the same sweep on Colab T4 (`--device cuda`); expect a wider gain band.
 - [ ] Long-context sparse real-model A/B (CPU local + Colab T4), wall-clock tok/s.
 - [ ] Map the stall-bound regime boundary per hardware.
