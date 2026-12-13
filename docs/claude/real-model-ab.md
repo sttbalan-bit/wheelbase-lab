@@ -143,7 +143,14 @@ Qwen2.5-0.5B fp32 on CPU, 4 threads, MuSiQue, 128 teacher-forced steps (8 warmup
 - **Not yet measured on the real model.** `real_ab.py` now runs C by default; the CPU
   grid started before C existed, so it has A/B only.
 
-## Passkey A/B with arm C (designed 2026-12-13, not built)
+## Passkey A/B with arm C (designed + built 2026-12-13 in `real_ab.py --workload passkey`)
+Build notes: the onset phase is the whole question ("\nWhat is the pass key? The pass key
+is", ~10 steps), not only the first 3 tokens. The answer phase is the 5 steps that predict
+" 71829". Per-step logs for repeat 0 are stored per arm. The text builder was checked
+with the tokenizer (key lands in the logged blocks; answer span decodes to " 71829").
+Caveat: at depth 0.9 the key can overlap the HOT tail (e.g. 4K / sal 0.10: key blocks
+227–229, HOT = 229–254). `key_tiers_A` and the onset-cold gate show this per cell.
+Real-model self-check pending (CPU busy with the arm-C grid).
 **Question.** MuSiQue decode drifts slowly, which is the case the margin predictor
 bets on. Passkey forces one *unpredictable jump*: the query suddenly needs a block
 buried deep in COLD. Does any prefetch rule help there, and does C keep its edge

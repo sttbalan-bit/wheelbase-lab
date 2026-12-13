@@ -136,6 +136,19 @@ python -u tools/real_ab.py --no-ref --out results/real_ab_cpu_c.json
 ```
 `-u` makes the per-cell lines show up in the log as they finish.
 
+## Passkey A/B with arm C (CPU local, T4 Colab)
+One unpredictable attention jump; per-phase metrics and gates (design in
+`real-model-ab.md`). Grid: depth 0.1/0.5/0.9 × salience 0.05/0.10 × 3 repeats.
+```
+python -u tools/real_ab.py --workload passkey --self-check        # ~1 min
+python -u tools/real_ab.py --workload passkey --ctx 2048 4096 --salience 0.05 0.10 --out results/passkey_cpu.json
+```
+T4: in the main T4 cell, change the run line to
+`"--workload", "passkey", "--ctx", "4096", "8192", "16384", "--salience", "0.05", "0.10",
+"--out", "/content/results/passkey_t4.json"` (one run; loop over ctx if 16K risks OOM).
+Each passkey cell prints a second line: key blocks + tiers, cold cut per phase for B
+and C, key recall in A, answer NLL per arm, onset stall, gates.
+
 ## Colab T4 real-model A/B (`real_ab.py`)
 Qwen2.5-0.5B, wheelbase off (A) vs on (B) vs plain fp16 (R), salience 0.05/0.10/0.20,
 3 repeats. 2K/4K match the CPU grid (hardware comparison); 8K/16K test longer

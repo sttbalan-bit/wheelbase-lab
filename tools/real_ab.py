@@ -17,31 +17,54 @@ Usage:
   python tools/real_ab.py --ctx 2048 4096 --salience 0.05 0.10 0.20
   python tools/real_ab.py --device cuda --ctx 4096 8192 16384 --coma-kv /content/coma-kv
   python tools/real_ab.py --self-check     # tiny run: 512 ctx, 1 cell, 1 repeat
+  python tools/real_ab.py --workload passkey --depth 0.1 0.5 0.9 --out results/passkey_cpu.json
+  python tools/real_ab.py --workload passkey --self-check
+
+passkey adds per-phase metrics (drift / onset / answer / after), key-block recall,
+answer-digit NLL, onset stall, and 3 gates (design: docs/claude/real-model-ab.md).
 """
 import argparse, copy, json, math, os, statistics as st, sys, time
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # resolved before chdir
 
 
-def build_text_ids(tok, need, workload, depth):
-    """Token ids (need long) for the workload."""
+SINK, BLOCK = 16, 16
+
+
+def build_text_ids(tok, ctx, decode, workload, depth, recall_at, warmup):
+    """(prompt ids [ctx], continuation ids [decode], info). info is {} for musique.
+
+    passkey: a key is buried at `depth` of the prompt; the recall question starts at
+    continuation step `recall_at` and filler text continues after the answer, so the jump
+    has before / during / after steps. Step t feeds cont[t] and predicts cont[t+1]."""
     paras = []
     with open("musique_ans_v1.0_dev.jsonl", encoding="utf-8") as f:
         for line in f:
             for p in json.loads(line)["paragraphs"]:
                 paras.append(p["title"] + ". " + p["paragraph_text"])
-            if len(tok("\n".join(paras)).input_ids) >= need + 64:
+            if len(tok("\n".join(paras)).input_ids) >= ctx + decode + 64:
                 break
     ids = tok("\n".join(paras)).input_ids
-    if workload == "passkey":
-        # bury a key at `depth`, end the continuation by recalling it -> attention must jump back
-        key = "The pass key is 71829. Remember it. 71829 is the pass key."
-        recall = "\nWhat is the pass key? The pass key is 71829."
-        k_ids, r_ids = tok(key).input_ids, tok(recall).input_ids
-        body = ids[: need - len(k_ids) - len(r_ids)]
-        cut = int(len(body) * depth)
-        ids = body[:cut] + k_ids + body[cut:] + r_ids
-    return ids[:need]
+    if workload != "passkey":
+        return ids[:ctx], ids[ctx:ctx + decode], {}
+    k_ids = tok("The pass key is 71829. Remember it. 71829 is the pass key.").input_ids
+    q_ids = tok("\nWhat is the pass key? The pass key is").input_ids
+    a_ids = tok(" 71829").input_ids
+    body = ids[:ctx - len(k_ids)]
+    cut = max(SINK, int(len(body) * depth))  # never inside the sink
+    prompt = body[:cut] + k_ids + body[cut:]
+    filler = ids[len(body):]
+    q0, a0 = recall_at, recall_at + len(q_ids)
+    a1 = a0 + len(a_ids)
+    cont = (filler[:q0] + q_ids + a_ids + filler[q0:])[:decode]
+    assert warmup + 4 <= q0 and a1 + 4 <= decode, "recall_at / decode leave no drift or after steps"
+    info = {"depth": depth,
+            "key_blocks": list(range((cut - SINK) // BLOCK, (cut + len(k_ids) - 1 - SINK) // BLOCK + 1)),
+            "phases": {"drift": (warmup, q0),    # before the question
+                       "onset": (q0, a0 - 1),    # feeding the question: the jump happens here
+                       "answer": (a0 - 1, a1 - 1),  # steps that predict the key digits
+                       "after": (a1, decode - 1)}}
+    return prompt, cont, info
 
 
 def main():
@@ -55,7 +78,10 @@ def main():
     ap.add_argument("--warmup", type=int, default=8)
     ap.add_argument("--repeats", type=int, default=3)
     ap.add_argument("--workload", default="musique", choices=["musique", "passkey"])
-    ap.add_argument("--depth", type=float, default=0.3, help="passkey depth")
+    ap.add_argument("--depth", type=float, nargs="+", default=[0.1, 0.5, 0.9],
+                    help="passkey: where the key sits in the prompt (fraction)")
+    ap.add_argument("--recall-at", type=int, default=48,
+                    help="passkey: continuation step where the recall question starts")
     ap.add_argument("--prefetch", type=int, default=2)
     ap.add_argument("--skid-cap", type=int, default=8)
     ap.add_argument("--max-active", type=int, default=64)
@@ -69,6 +95,8 @@ def main():
     if a.self_check:
         a.ctx, a.salience, a.decode, a.warmup, a.repeats = [512], [0.10], 24, 4, 1
         a.out = "results/_selfcheck_real_ab.json"
+        if a.workload == "passkey":
+            a.decode, a.recall_at, a.depth = 48, 12, [0.3]
 
     sys.path.insert(0, a.coma_kv)
     os.chdir(a.coma_kv)
@@ -107,34 +135,64 @@ def main():
             cache.update(layer.keys, layer.values, i)
         return cache
 
-    def run_arm(pre, make, cont):
+    def run_arm(pre, make, cont, key_blocks=()):
         cache = make()
         is_t = isinstance(cache, TieredComaCache)
+        kb, key_layers = set(key_blocks), [0]
+        key_tiers = None
+        if is_t and kb:
+            key_tiers = [int(cache._arena.block_tier[0, b]) for b in key_blocks]
+            orig = cache._select_active_blocks
+
+            def capture(layer_idx, probe_k):  # count layers whose selection holds a key block
+                sel = orig(layer_idx, probe_k)
+                key_layers[0] += bool(kb.intersection(sel))
+                return sel
+            cache._select_active_blocks = capture
         steps, nll = [], []
         for t in range(cont.shape[1] - 1):
+            key_layers[0] = 0
             sync(); s = time.perf_counter()
             logits = fwd(cont[:, t:t + 1], cache)
             sync(); ms = (time.perf_counter() - s) * 1000
             nll.append(float(F.cross_entropy(logits[0, -1].float().unsqueeze(0),
                                              cont[0, t + 1:t + 2].to(logits.device))))
-            steps.append((ms, int(getattr(cache, "last_cold_blocks_resuscitated", 0)) if is_t else 0,
-                          int(getattr(cache, "last_skid_hits", 0)) if is_t else 0))
+            steps.append({"ms": ms, "cold": int(getattr(cache, "last_cold_blocks_resuscitated", 0)) if is_t else 0,
+                          "hits": int(getattr(cache, "last_skid_hits", 0)) if is_t else 0,
+                          "key_layers": key_layers[0]})
         sel = cache._n_selected_blocks() if is_t else None
         nb = cache._arena.total_blocks if is_t else None
         if is_t:
             cache.close()
-        body = steps[a.warmup:]
-        colds = [c for _, c, _ in steps]
-        return {"ms_median": st.median(m for m, _, _ in body),
+        colds = [x["cold"] for x in steps]
+        return {"ms_median": st.median(x["ms"] for x in steps[a.warmup:]),
                 "wakeup_rate_pct": 100 * sum(c > 0 for c in colds) / len(colds),
-                "cold_per_step": st.mean(colds), "skid_hits": sum(h for _, _, h in steps),
-                "nll": st.mean(nll), "selected_blocks": sel, "n_blocks": nb}
+                "cold_per_step": st.mean(colds), "skid_hits": sum(x["hits"] for x in steps),
+                "nll": st.mean(nll), "selected_blocks": sel, "n_blocks": nb,
+                "steps": steps, "nll_steps": nll, "key_tiers": key_tiers, "tiered": is_t}
 
+    def phase_stats(reps, phases):
+        """Per-phase metrics: ms = median over repeats of each repeat's phase median;
+        counts, NLL and key recall from repeat 0 (they do not change between repeats)."""
+        r0, out = reps[0], {}
+        for name, (s, e) in phases.items():
+            idx = range(s, e)
+            out[name] = {"steps": e - s,
+                         "ms_median": round(st.median(st.median(r["steps"][t]["ms"] for t in idx) for r in reps), 2),
+                         "cold_per_step": round(st.mean(r0["steps"][t]["cold"] for t in idx), 2),
+                         "skid_hits": sum(r0["steps"][t]["hits"] for t in idx),
+                         "nll": round(st.mean(r0["nll_steps"][t] for t in idx), 4),
+                         "key_recall": round(st.mean(r0["steps"][t]["key_layers"] for t in idx)
+                                             / cfg.num_hidden_layers, 3) if r0["tiered"] else None}
+        return out
+
+    passkey = a.workload == "passkey"
     cells = []
     for ctx in a.ctx:
-        ids = build_text_ids(tok, ctx + a.decode, a.workload, a.depth)
-        ids = torch.tensor([ids])
-        prompt, cont = ids[:, :ctx], ids[:, ctx:]
+      for depth in (a.depth if passkey else [None]):
+        p_ids, c_ids, info = build_text_ids(tok, ctx, a.decode, a.workload, depth, a.recall_at, a.warmup)
+        prompt, cont = torch.tensor([p_ids]), torch.tensor([c_ids])
+        kblocks = info.get("key_blocks", ())
         pre = DynamicCache()
         sync(); t0 = time.perf_counter(); fwd(prompt, pre); sync()
         prefill_s = time.perf_counter() - t0
@@ -144,11 +202,13 @@ def main():
             reps = [run_arm(pre, lambda: copy.deepcopy(pre), cont) for _ in range(a.repeats)]
             ref = {"ms_median": st.median(r["ms_median"] for r in reps),
                    "nll": reps[0]["nll"]}
+            if passkey:
+                ref["phases"] = phase_stats(reps, info["phases"])
         for sal in a.salience:
             arms = {}
             plan = [("A_off", False, 0), ("B_on", True, 0)] + ([("C_margin", True, a.margin)] if a.margin else [])
             for name, skid_on, margin in plan:
-                reps = [run_arm(pre, lambda: fill(pre, tiered(ctx, sal, skid_on, margin)), cont)
+                reps = [run_arm(pre, lambda: fill(pre, tiered(ctx, sal, skid_on, margin)), cont, kblocks)
                         for _ in range(a.repeats)]
                 ms = [r["ms_median"] for r in reps]
                 arms[name] = {"ms_median": round(st.median(ms), 2),
@@ -160,6 +220,10 @@ def main():
                               "nll": round(reps[0]["nll"], 4),
                               "selected_blocks": reps[0]["selected_blocks"],
                               "n_blocks": reps[0]["n_blocks"]}
+                if passkey:  # phase split + raw per-step log (repeat 0) for later re-cuts
+                    arms[name].update(phases=phase_stats(reps, info["phases"]), key_tiers=reps[0]["key_tiers"],
+                                      steps=[{**x, "ms": round(x["ms"], 2), "nll": round(n, 4)}
+                                             for x, n in zip(reps[0]["steps"], reps[0]["nll_steps"])])
             A = arms["A_off"]
             gate = A["wakeup_rate_pct"] > 0
 
@@ -189,12 +253,37 @@ def main():
                             c_cold_reduction_pct=cold_cut(C), verdict_c=judge(C, "C"))
                 line += (f" | C {C['ms_median']}ms (+/-{C['ms_spread']}) C/A {cell['c_vs_a_speedup_x']}x "
                          f"cold -{cell['c_cold_reduction_pct']}% {cell['verdict_c']}")
+            if passkey:
+                ph = {n: x["phases"] for n, x in arms.items()}
+                ref_ans = ref["phases"]["answer"]["nll"] if ref else None
+                gates = {"fp16_can_passkey": None if ref is None else ref_ans < 1.0,  # mean nats on the key digits
+                         "A_onset_wakes_cold": ph["A_off"]["onset"]["cold_per_step"] > 0,
+                         "A_selects_key": ph["A_off"]["answer"]["key_recall"] >= 0.5}
+                cell["passkey"] = {
+                    "depth": depth, "key_blocks": list(kblocks), "key_tiers_A": arms["A_off"]["key_tiers"],
+                    "phases": info["phases"], "fp16_phases": ref and ref["phases"],
+                    "onset_stall_ms": {n: round(p["onset"]["ms_median"] - p["drift"]["ms_median"], 2)
+                                       for n, p in ph.items()},
+                    "phase_cold_cut_pct": {n: {k: round(100 * (ph["A_off"][k]["cold_per_step"] - p[k]["cold_per_step"])
+                                                        / ph["A_off"][k]["cold_per_step"], 1)
+                                               if ph["A_off"][k]["cold_per_step"] else None for k in p}
+                                           for n, p in ph.items() if n != "A_off"},
+                    "gates": gates, "gates_ok": all(v is not False for v in gates.values())}
+                pk = cell["passkey"]
+                line += (f"\n    passkey depth={depth} key blocks {pk['key_blocks']} tiers {pk['key_tiers_A']} | "
+                         f"cold cut drift/onset/answer/after "
+                         + " ".join(f"{n}:" + "/".join(str(v[k]) for k in ("drift", "onset", "answer", "after"))
+                                    for n, v in pk["phase_cold_cut_pct"].items())
+                         + f" | key recall A {ph['A_off']['answer']['key_recall']} | answer NLL "
+                         + "/".join(f"{n[0]}{p['answer']['nll']}" for n, p in ph.items())
+                         + (f"/R{ref_ans}" if ref else "")
+                         + f" | onset stall ms {pk['onset_stall_ms']} | gates {'OK' if pk['gates_ok'] else gates}")
             cells.append(cell)
-            print(line + (f" | fp16 {cell['ref_fp16']['ms_median']}ms" if ref else ""))
+            print(line + (f" | fp16 {cell['ref_fp16']['ms_median']}ms" if ref else ""), flush=True)
 
     out = {"harness": "real_ab", "config": {k: getattr(a, k) for k in (
         "model", "device", "ctx", "salience", "decode", "warmup", "repeats", "workload",
-        "depth", "prefetch", "skid_cap", "max_active", "margin", "threads")}, "cells": cells}
+        "depth", "recall_at", "prefetch", "skid_cap", "max_active", "margin", "threads")}, "cells": cells}
     path = os.path.join(REPO, a.out)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
