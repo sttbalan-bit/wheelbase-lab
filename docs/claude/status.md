@@ -23,8 +23,12 @@ code state, or plans** (keep short; move old items to the Done log).
 - **CPU prefetch tuning:** 2-block ≳ 1-block on eta gain (1.24× vs 1.21×).
   `results/tune_prefetch{1,2}_cpu.json`.
 
+- **Tuning sweeps done (CPU + T4):** CPU best 1.245× eta; T4 best 1.35–1.41× eta and
+  23–35× stall reduction, flat across 8K–32K context. Best prefetch is 1 block on T4,
+  2 on CPU (configs differ, so not yet clean). See `docs/claude/experiments.md`.
+
 ## Next steps
-1. Build `tools/tune_wheelbase.py` to sweep budget/ema/prefetch/skid vs the engine.
+1. Matched CPU sweep (28L / 128 steps) to confirm the prefetch flip is hardware, not config.
 2. Long-context sparse real-model A/B (CPU + Colab T4), **wall-clock tok/s**, in the
    stall-bound regime; map where the wheelbase crosses from overhead to accelerator.
 3. **Pull the T4 raw JSON** (`colab_wheelbase_ab.json`) off the Colab VM into

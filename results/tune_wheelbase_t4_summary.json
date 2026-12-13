@@ -1,0 +1,72 @@
+{
+  "harness": "tune_wheelbase",
+  "source": "Colab T4, user-pasted summary; full per-setting grid stays on the Colab VM (/content/results/tune_wheelbase_t4_ctx*.json)",
+  "config": {
+    "device": "cuda",
+    "layers": 28,
+    "steps": 128,
+    "budgets": [
+      1.5
+    ],
+    "emas": [
+      0.05,
+      0.15,
+      0.3
+    ],
+    "prefetch": [
+      1,
+      2
+    ],
+    "skid_caps": [
+      2,
+      4,
+      8
+    ],
+    "contexts": [
+      8192,
+      16384,
+      32768
+    ]
+  },
+  "best_per_context": {
+    "8192": {
+      "best_eta_gain_x": 1.406,
+      "at": {
+        "ema_alpha": 0.05,
+        "prefetch_blocks": 1,
+        "skid_capacity": 2
+      },
+      "best_stall_reduction_x": 26.5
+    },
+    "16384": {
+      "best_eta_gain_x": 1.348,
+      "at": {
+        "ema_alpha": 0.3,
+        "prefetch_blocks": 1,
+        "skid_capacity": 4
+      },
+      "best_stall_reduction_x": 23.19
+    },
+    "32768": {
+      "best_eta_gain_x": 1.37,
+      "at": {
+        "ema_alpha": 0.05,
+        "prefetch_blocks": 1,
+        "skid_capacity": 2
+      },
+      "best_stall_reduction_x": 34.55
+    }
+  },
+  "cpu_reference": {
+    "source": "results/tune_wheelbase_cpu.json",
+    "config": "8 layers, 8192 ctx, 64 steps",
+    "best_eta_gain_x": 1.245,
+    "at": {
+      "ema_alpha": 0.05,
+      "prefetch_blocks": 2,
+      "skid_capacity": 2
+    },
+    "best_stall_reduction_x": 13.79
+  },
+  "caveat": "CPU and T4 sweeps used different layers/steps, so the CPU-vs-T4 gap mixes hardware with config. Only best-per-context values are available for T4."
+}

@@ -72,8 +72,32 @@ skid-capacity); `results/tune_wheelbase_cpu.json`.
 - Takeaway: tuning is a second-order lever on CPU. The first-order question —
   does it accelerate **real** decode — needs the long-context/GPU leg below.
 
+## T4 tuning sweep (2026-12-13)
+28L / 128 steps, 18 settings per context; `results/tune_wheelbase_t4_summary.json`
+(best per context only; the full grid stayed on the Colab VM).
+
+| ctx | best eta gain | best stall reduction | best ema/prefetch/cap |
+|---|---|---|---|
+| 8192 | 1.406× | 26.5× | 0.05 / 1 / 2 |
+| 16384 | 1.348× | 23.2× | 0.3 / 1 / 4 |
+| 32768 | 1.370× | 34.6× | 0.05 / 1 / 2 |
+
+- **GPU gains are larger than CPU** (eta 1.35–1.41× vs 1.25×; stall 23–35× vs 14×),
+  consistent with GPU decode being more stall-bound.
+- **The gain does not grow with context** (flat ~1.35–1.41×). Expected for this
+  workload: the hop schedule is fixed (2 jumps), so a longer context adds per-step
+  work but no extra stalls. Testing the context question needs a workload whose
+  wakeup count scales with context.
+- **Best prefetch flips:** 1 block on T4 at every context, 2 blocks on CPU. A
+  plausible reading is that on GPU the extra staged block costs more than it saves,
+  but the CPU and T4 runs used different layers/steps, so this is not yet a clean
+  hardware comparison.
+- `ema_alpha=0.05` (a slow, stable baseline) wins at 2 of 3 contexts.
+
 ## TODO
 - [x] `tools/tune_wheelbase.py` — sweeps budget/ema/prefetch/skid against the engine.
-- [ ] Run the same sweep on Colab T4 (`--device cuda`); expect a wider gain band.
+- [x] Run the same sweep on Colab T4 (`--device cuda`).
+- [ ] Matched CPU sweep (28L / 128 steps) so the prefetch flip is a clean hardware comparison.
+- [ ] A workload whose wakeup count scales with context, to test the context question.
 - [ ] Long-context sparse real-model A/B (CPU local + Colab T4), wall-clock tok/s.
 - [ ] Map the stall-bound regime boundary per hardware.
