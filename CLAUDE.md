@@ -31,6 +31,7 @@ the cross-test method, the A/B analyzer, and the results — not the COMA-KV eng
 | Current state, validated runs, next steps, known-bad    | `docs/claude/status.md`       |
 | Accelerator experiments, evidence, regime, tuning plan  | `docs/claude/experiments.md`  |
 | Real-model long-context A/B design (wall-clock tok/s)   | `docs/claude/real-model-ab.md`|
+| Evidence plan: formula as a test-speed predictor (gysim) | `docs/claude/evidence-plan.md`|
 | The pitch / headline numbers                            | `README.md`                   |
 
 ## Hard rules (always apply)
