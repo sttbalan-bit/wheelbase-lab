@@ -38,3 +38,28 @@ def test_script_without_main_fails_clearly(tmp_path):
     p = subprocess.run([sys.executable, "-m", "wheelbase.stallfinder", "run", str(bad)],
                        capture_output=True, text=True)
     assert p.returncode != 0 and "bad.py" in p.stderr and "main(argv)" in p.stderr
+
+
+def test_internal_digest_disagreement_is_unsafe(tmp_path):
+    t = tmp_path / "nd.py"
+    t.write_text("import os\nimport wheelbase.stallfinder as sf\n\n"
+                 "def main(argv):\n    with sf.session('nd') as s:\n"
+                 "        with s.loop('sim', cycles=8, m=1) as lp:\n            sf._spin(8 * 50e-6 + (8 / lp.m) * 200e-6)\n"
+                 "        s.output(os.getpid())\n")
+    r = run(str(t), [], repeats=3, sweep_m=[1, 4], holdout=16, loop="sim", out=str(tmp_path / "r.json"))
+    assert r["loops"]["sim"]["status"] == "unsafe"
+
+
+def test_temp_files_not_in_system_temp(tmp_path, monkeypatch):
+    import tempfile
+    from wheelbase.stallfinder import runner
+    dirs = []
+    real = tempfile.mkstemp
+    monkeypatch.setattr(runner.tempfile, "mkstemp", lambda **k: (dirs.append(k.get("dir")), real(**k))[1])
+    run(TOY, [], repeats=2, out=str(tmp_path / "r.json"))
+    assert dirs and all(d == tmp_path and d != tempfile.gettempdir() for d in dirs)
+
+
+def test_unknown_loop_name_is_value_error(tmp_path):
+    with pytest.raises(ValueError, match="loop 'nope' not found.*sim"):
+        run(TOY, [], repeats=2, sweep_m=[1, 4], loop="nope", out=str(tmp_path / "r.json"))

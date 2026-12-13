@@ -12,9 +12,9 @@ from .report import summarize, to_markdown
 _ROOT = str(Path(__file__).resolve().parents[2])
 
 
-def _spawn(python, script, args, times, warmup, plan=None):
+def _spawn(python, script, args, times, warmup, tmpdir, plan=None):
     """Run one worker; return the session results it appended."""
-    fd, path = tempfile.mkstemp(suffix=".jsonl")
+    fd, path = tempfile.mkstemp(suffix=".jsonl", dir=tmpdir)  # not system TEMP (C:)
     os.close(fd)
     env = dict(os.environ, WHEELBASE_SF_OUT=path,
                PYTHONPATH=os.pathsep.join(filter(None, [_ROOT, os.environ.get("PYTHONPATH")])))
@@ -41,20 +41,25 @@ def run(script, args, repeats=5, sweep_m=None, holdout=None, loop=None,
         raise ValueError("sweep_m needs >= 2 distinct values and a loop name")
     if holdout is not None and sweep_m is not None and holdout in sweep_m:
         raise ValueError("holdout must not be one of sweep_m")
-    cold = _spawn(python, script, args, 1, False)[0]
-    warm = _spawn(python, script, args, max(1, repeats - 1), True)
+    tmp = Path(out).parent if out else Path(_ROOT) / "build" / "stallfinder"
+    tmp.mkdir(parents=True, exist_ok=True)
+    cold = _spawn(python, script, args, 1, False, tmp)[0]
+    warm = _spawn(python, script, args, max(1, repeats - 1), True, tmp)
     sweep = None
     if sweep_m:
         ms = list(dict.fromkeys(sweep_m)) + ([holdout] if holdout is not None else [])
         runs = {m: [] for m in ms}
         for i in range(max(3, repeats - 1)):
             for m in (ms if i % 2 == 0 else ms[::-1]):
-                runs[m] += _spawn(python, script, args, 1, True, {"loop_m": {loop: m}})
+                runs[m] += _spawn(python, script, args, 1, True, tmp, {"loop_m": {loop: m}})
         def per_cycle(m):
+            for r in runs[m]:
+                if loop not in r["loops"]:
+                    raise ValueError(f"loop '{loop}' not found; loops seen: {sorted(r['loops'])}")
             return median(r["loops"][loop]["seconds"] / r["loops"][loop]["cycles"] for r in runs[m])
         def digest(m):
             ds = {r["output_digest"] for r in runs[m]}
-            return ds.pop() if len(ds) == 1 else "inconsistent"
+            return ds.pop() if len(ds) == 1 else f"inconsistent:{m}"  # distinct per M so report sees disagreement
         sm = list(dict.fromkeys(sweep_m))
         sweep = {loop: {"per_cycle_s": {m: per_cycle(m) for m in sm},
                         "holdout_m": holdout,
