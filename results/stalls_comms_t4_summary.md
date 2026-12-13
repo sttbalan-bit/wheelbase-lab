@@ -27,3 +27,17 @@ Full per-stage tables were pasted in the session; this file keeps the summary.
 Same checks pass (same digests and asserts). The fix ceilings the stall finder printed before were
 16.26x (Hamming 64K stimulus) and 1.90x (scrambler 64K checker); measured 12.3x and 2.98x (the
 scrambler gained from the stimulus too). Next stall everywhere: synth (~0.3-0.45 s, repeated every run).
+
+## With the synth cache (user re-run; FIR compile still ~0.3-0.44 s, so this clone likely predates the compile cache)
+
+| block | lanes | first run | after GPU fixes | with synth cache | total vs first run | biggest stall now |
+|---|---|---|---|---|---|---|
+| Hamming | 65536 | 14.182 s | 1.151 s | 0.717 s | 19.8x | sim 52% |
+| Hamming | 4096 | 1.354 s | 0.629 s | 0.148 s | 9.1x | sim 74% |
+| scrambler | 65536 | 1.846 s | 0.620 s | 0.302 s | 6.1x | sim 64% |
+| scrambler | 4096 | 0.517 s | 0.441 s | 0.160 s | 3.2x | sim 79% |
+| FIR | 65536 | 3.713 s | - | 2.060 s | 1.8x | checker 40% (CPU-side) |
+| FIR | 4096 | 2.277 s | - | 0.783 s | 2.9x | compile 57% |
+
+Synth now a one-time cost (0.3-1.6 s on the first run only). Hamming and scrambler are sim-bound,
+the expected end state. FIR still builds stimulus and checks on the CPU (0.30 s + 0.80 s at 64K).
