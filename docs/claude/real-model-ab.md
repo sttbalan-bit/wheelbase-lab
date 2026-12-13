@@ -120,6 +120,64 @@ there is.
 - **Not yet measured on the real model.** `real_ab.py` now runs C by default; the CPU
   grid started before C existed, so it has A/B only.
 
+## Passkey A/B with arm C (designed 2026-12-13, not built)
+**Question.** MuSiQue decode drifts slowly, which is the case the margin predictor
+bets on. Passkey forces one *unpredictable jump*: the query suddenly needs a block
+buried deep in COLD. Does any prefetch rule help there, and does C keep its edge
+after the jump? This marks where the stall-hiding theory stops: a prefetcher can only
+hide stalls it can see coming.
+
+**Workload (change to `build_text_ids`).** Today the recall sentence is the *last*
+~15 tokens of the continuation, so the jump happens at the very end and there are no
+after-jump steps to measure. Instead put it at a fixed continuation offset
+(`--recall-at`, default 48 of 128 steps) and let filler text continue after it:
+`prompt = body[:cut] + KEY + body[cut:]`, `cont = filler[:48] + RECALL + filler[...]`.
+The key sits at `--depth` of the prompt, so it is never in the HOT tail (HOT = last
+blocks), and it lands in WARM or COLD. Log the key's block ids (from its token span /
+16, after the 16-token sink).
+
+**Phases** (every per-step metric is reported per phase, not only as a whole):
+| Phase | Steps | Expectation |
+|---|---|---|
+| drift | warmup .. recall-1 | like MuSiQue: C cuts cold wakeups more than B |
+| onset | first 3 recall tokens | no arm can predict it → cold-cut ≈ 0 for B and C |
+| answer | tokens of "71829" | key block must be selected; did it come from skid or cold? |
+| after | rest | C should re-converge fastest (its near-misses follow the new query) |
+
+**New measurements.**
+- Per-step log saved to JSON (ms, cold count, skid hits, selected ids for layer 0 and
+  the last layer). Needed for phases; also lets later analysis re-cut without re-running.
+- **Key-block recall:** share of answer steps where any key block is in the selection,
+  per layer. This measures *selection*, not prefetch: if it is low, the tiered cache
+  cannot find the key at all and the speed numbers are moot.
+- **Answer NLL** (mean NLL on the "71829" tokens) per arm vs fp16. This is the quality check
+  for the jump; whole-continuation NLL hides it.
+- **Onset stall:** ms of the first 3 recall steps minus the drift median.
+
+**Arms.** R fp16, A off, B shipped rule, C margin (best margin from the T4 sweep; 4 until
+then). Optional C+: margin plus the key block's similarity neighbours once it is first
+hit, to test whether "follow the jump" beats "follow the drift".
+
+**Grid.** depth 0.1 / 0.5 / 0.9 × salience 0.05 / 0.10 × 3 repeats. CPU: 2K, 4K.
+T4: 4K, 8K, 16K.
+
+**Validity gates** (a failed cell is reported, not counted):
+1. fp16 answer NLL is low (model can do passkey at this length at all).
+2. A has cold wakeups in the onset phase (the jump really hit a cold block).
+3. Key-block recall in A ≥ 50% of answer steps (selection finds the key; else it is a
+   selection failure, not a prefetch result).
+
+**Falsifiable predictions.** (1) Drift phase: C cold-cut > B cold-cut, as on MuSiQue.
+(2) Onset: B and C cold-cut both within noise of 0. If either is clearly above 0, the
+jump was more predictable than assumed. (3) After phase: C needs fewer steps than B to
+get back to its drift cold rate. (4) Answer NLL: A, B and C equal within noise, since
+prefetch should not change what attention sees. A gap means a bug.
+
+**Build steps.** `--recall-at` in `build_text_ids`; return key block ids and phase
+boundaries; per-step selection capture (wrap `_select_active_blocks` on the instance);
+phase metrics + gates in the cell dict; `--self-check` covers passkey at 512 ctx.
+Colab cell = the main T4 cell with `--workload passkey --depth ...`.
+
 ## Build plan
 1. **Probe first (cheap):** one MuSiQue case, 2K, CPU, A only; log per-step cold counts.
    That alone resolves the eta=100% ambiguity. Run it when no other sweep is running.

@@ -50,6 +50,8 @@ code state, or plans** (keep short; move old items to the Done log).
 2. Real-model CPU grid with `real_ab.py` (A/B, running 2026-12-13). Then run arm C,
    the margin next-block predictor (`tools/predictors.py`; synthetic −33% cold vs
    −13% for the shipped rule), on CPU and T4 (cell in `workflows.md` includes C).
+3. Passkey A/B with arm C (design in `real-model-ab.md`): one unpredictable jump,
+   phase-split metrics, key-block recall gate. Not built.
 2. Long-context sparse real-model A/B (CPU + Colab T4), **wall-clock tok/s**, in the
    stall-bound regime; map where the wheelbase crosses from overhead to accelerator.
 3. **Pull the T4 raw JSON** (`colab_wheelbase_ab.json`) off the Colab VM into
