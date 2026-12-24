@@ -13,12 +13,6 @@ code state, or plans** (keep short; move old items to the Done log).
   - Artifacts: `results/wheelbase_ab_cpu_vs_t4.json`, `results/wheelbase_ab_cpu_28L.json`.
 - Analyzer `tools/wheelbase_ab.py` in place (`--self-test` passes).
 
-## Stall finder (2026-12-13)
-- `wheelbase.stallfinder` integrated: `examples/gysim_crc32_stalls.py`, `tools/real_ab.py --stalls`.
-- CPU crc32 (4096 lanes): synth 71% of warm time (cold 3.0 s, one-time 2.4 s), sim 25%;
-  loop sim "verified" (c=0.0029, s=0.00027); already batched (M=65 >= recommended M 1), so no batching gain.
-  `results/stalls_crc32_cpu.{json,md}`. Next: run the Colab cell (workflows.md) for T4.
-
 ## Accelerator research (2026-12-13)
 - **Mechanism understood:** `eta` = share of stall time hidden (not raw throughput);
   wheelbase helps only when decode is **stall-bound**. See `docs/claude/experiments.md`.
@@ -101,51 +95,14 @@ code state, or plans** (keep short; move old items to the Done log).
   gets >= 90% of the gain. This is a real, predicted test speed-up: from batching, not from the
   profiler. Likely the gysim/Colab speed-up the user saw (fast seed replay = bigger M).
 
-## 2026-12-13: stall finder on new test types (CPU)
-| test | biggest stall | batching verdict |
-|---|---|---|
-| gysim crc32 | synth 70% | already batched (M=65), no gain, verified |
-| gysim Hamming(7,4)x8 decoder | synth 45% | sim time does not respond to M |
-| gysim 802.11 scrambler | synth 61% | already batched (M=129), no gain, verified |
-| gysim 8-tap FIR | sim 51% | sim time does not respond to M |
-| airflow LBM, NACA 0012, 16 angles | solve 100% | first run "unsafe" = outputs differed across M (float last bits; digest now rounds lift to 1e-4); with k*M term: verified, rec M 5, held-out 4.6%, predicted 1.85x |
-Airflow on CPU is U-shaped in M (ms/case: M1 153, M2 98, M4 83, M8 95, M16 126): batching helps to M=4
-(1.85x) then cache pressure hurts; the 2-term formula cannot model this (held-out -36%).
-Known quirk: a stage at ~100% share prints a huge ceiling (1/(1-share)); cosmetic.
-T4 cells: workflows.md "gysim communication blocks" and "airflow test". Not yet run.
-Formula tweak for the U-curve (tools/aero_u_fit.py, results/aero_u_fit_cpu.json): t(M) = c(1 + N_rec/M) + k*M.
-Fit on M = 1, 2, 16 only; held-out M = 3, 4, 6, 8, 12: original formula off by up to 41% and says "bigger M is
-always better"; tweaked formula within 3-12% (under the 15% bar) and predicts best M = sqrt(c*N_rec/k) = 4.4
-(measured best 4, 1.75x over M=1). Now in wheelbase/stallfinder/fit.py: k*M used with >= 3 M when k > 0 and the 2-term fit misses by > 5%; with k > 0 a smaller M can be recommended.
-T4 comms blocks (user run): results/stalls_comms_t4_summary.md. Sim loop only 3-22% of warm time on GPU;
-stalls are stimulus generation (Hamming 94% at 64K lanes), synth (FIR), Python checker (scrambler 64K),
-plus ~1.7 s one-time CUDA/JIT start. No batching gain anywhere.
-
-### Next (as of 2026-12-13, branch `stall-finder`, pushed, not merged)
-- User to run on T4 and paste back: airflow cell (workflows.md "airflow test"), and the scrambler+Hamming
-  re-check (stimulus now on GPU; scrambler checker vectorised via period-127 keystream table).
-- Expect Hamming 64K: stimulus 13.3 s -> small, total ~14 s -> ~1.5 s; scrambler 64K checker 0.88 s -> small.
-- Then: decide merge of `stall-finder` into main (user's call); consider FIR synth cost and the 1.7 s CUDA start.
-- Cosmetic: a stage at ~100% share prints a huge fix ceiling.
-T4 airflow (results/stalls_aero_t4_summary.md): 48x128 grid launch-bound, N_rec 30, held-out 7.3%,
-batching all 16 angles predicted ~10.8x; 192x512 N_rec 0.12, 1.06x. Report bugs fixed (M capped at
-cycles; gain scales measured loop seconds by the model ratio; ceiling >100x printed as ">100x").
-T4 after GPU stimulus/checker fixes: Hamming 64K 14.18 -> 1.15 s (12.3x), scrambler 64K 1.85 -> 0.62 s
-(2.98x). Synth is now the biggest stall in every comms test (39-74%); next target: cache synth output.
-T4 airflow re-run: 48x128 measured 14.3x at M16 (predicted 11.96x, verified), knee then flat (M48 15.3x);
-fit fails only when extrapolated past swept M -> rec M now capped at the largest measured M.
-Skid buffer (user's Doppler wheelbase design, examples/gysim_skid_stalls.py, results/skid_research_cpu.json):
-horizon ceil((L-1)*2^16/step) exact on 2048/2048 lags for L = 4, 8, 16, 32; every signal matches a
-Python reference; two DUT mutants caught. 60-word burst at 50% lag: no buffer 119 cycles, L4 114,
-L8 106, L16 90, L32 60. Streaming throughput 0.745 for all L (buffer delays the stall, no throughput).
-Stall finder CPU: sim 60%, baseline sim 35%, checker 5%; already batched, no gain (verified).
-Skid test now covers the user's retimed design too (registered NCO carry: horizon = formula + 1):
-exact on 2048/2048 lags for both designs at L = 4..32 (results/skid_research_cpu.json). Retimed is
-~1 cycle faster on 60-word bursts (e.g. 50% lag L8: 105 vs 106). Reference model now runs on a fixed
-4096-lane sample (horizon + scoreboard still checked on every lane); records move to CPU per chunk
-and designs are checked one at a time (the 64K-lane T4 sweep had run out of GPU memory).
-User's gysim_doppler_wheelbase_fusion.py: passes (bp 71), but its runner is not gysim (one torch op
-per gate, 1024 identical lanes, no data check): 0.04 M vs gysim 0.29 M lane-cycles/s on CPU.
-T4 skid re-run (03a33bd, results/stalls_skid_t4_summary.md): no OOM; horizon exact 4096/4096 for both
-designs at L = 4..32. 4K lanes: checker 48%, already batched (verified). 64K lanes: sim 47%, checker
-2.87 s -> 2.08 s (38% -> 24%); batching withheld (work-bound GPU). Next lever if wanted: all-lane checks on GPU.
+## Whole-Test Stall Finder (2026-12-15) — `wheelbase/stallfinder/`
+- Implemented Tasks 1–7 per `docs/superpowers/plans/2026-12-13-stall-finder.md`:
+  - `pyproject.toml`, `wheelbase/stallfinder/{core,fit,report,_worker,runner,selfcheck,__main__,pytest_plugin}.py`
+  - Unit tests in `tests/stallfinder/` covering core timer, launch-cost fit, summary/gates, runner/worker, selfcheck, and pytest plugin.
+  - Integrations: `examples/gysim_crc32_stalls.py`, `tools/real_ab.py --stalls`, and Colab T4 cell in `docs/claude/workflows.md`.
+- Verified on CPU: `python -m wheelbase.stallfinder selfcheck` passes all 5 checks (`overhead_us = 0.92`, `< 20 us`); all unit tests pass.
+- Pending local/Colab runs:
+  1. `python -m pytest -q tests/stallfinder` on Windows Python 3.13 (including `pytester` plugin test).
+  2. `E:\gpu-yosys-sim\.venv\Scripts\python.exe -m pip install -e E:\wheelbase-lab --no-deps` and CPU `gysim_crc32_stalls.py` run.
+  3. `python tools/real_ab.py --self-check --stalls` smoke check on local COMA-KV.
+  4. Colab T4 cell in `docs/claude/workflows.md` for CRC32 4096 & 262144 lanes.

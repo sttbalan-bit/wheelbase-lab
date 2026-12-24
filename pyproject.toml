@@ -1,11 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "wheelbase"
-version = "0.0.1"
+version = "0.1.0"
+description = "Wheelbase Lab — whole-test stall finder and adaptive A/B tools"
+requires-python = ">=3.10"
 dependencies = []
-
-[tool.pytest.ini_options]
-pythonpath = ["."]
-addopts = "-p pytester"
 
 [tool.setuptools.packages.find]
 include = ["wheelbase*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

@@ -326,89 +326,76 @@ If wheelbase-lab won't clone with the token, upload `tools/gysim_checks.py` to /
 run it from there. Read: `n_rec_cycles` = launch cost in cycles; if it is large (>> 1),
 batching (bigger M) speeds GPU tests by about (1 + n_rec)/(1 + n_rec/M).
 
-## Colab T4: stall finder on gysim crc32 (where does the test time go?)
+## Colab T4: Whole-Test Stall Finder on gysim CRC32 (4096 & 262144 lanes)
+Runs `examples/gysim_crc32_stalls.py` with cold/warm separation and an alternating
+M-sweep (`1, 4, 16`) verified on held-out `M=65`, eliminating the cold-vs-warm
+order confound from `results/crc32_breakdown_t4.json`.
 ```python
-# ── stall finder: gysim crc32 (T4) ──
+# ── Wheelbase Stall Finder: gysim CRC32 (T4) ──
 from google.colab import userdata
 import os, subprocess, sys
-T = userdata.get("GITHUB_TOKEN"); os.chdir("/content")
+T = userdata.get("GITHUB_TOKEN")
+os.chdir("/content")
 for r in ("gpu-yosys-sim", "wheelbase-lab"):
     os.system(f"rm -rf {r}; git clone -q https://{T}@github.com/sttbalan-bit/{r}.git")
-os.system("pip -q install -e /content/gpu-yosys-sim -e /content/wheelbase-lab yowasp-yosys")
+os.system("pip -q install -e /content/gpu-yosys-sim yowasp-yosys")
+os.system("pip -q install -e /content/wheelbase-lab --no-deps")
 os.system("nvidia-smi -L")
+
 for lanes in (4096, 262144):
-    out = f"results/stalls_crc32_t4_{lanes}.json"
-    subprocess.run([sys.executable, "-m", "wheelbase.stallfinder", "run", "examples/gysim_crc32_stalls.py",
-        "--repeats", "5", "--sweep-m", "1", "4", "16", "--holdout", "65", "--loop", "sim", "--out", out,
-        "--", "--lanes", str(lanes), "--device", "cuda"], cwd="/content/wheelbase-lab")
-    print(open(f"/content/wheelbase-lab/{out[:-5]}.md").read())
+    out = f"/content/wheelbase-lab/results/stalls_crc32_t4_L{lanes}.json"
+    r = subprocess.run([
+        sys.executable, "-m", "wheelbase.stallfinder", "run",
+        "/content/wheelbase-lab/examples/gysim_crc32_stalls.py",
+        "--repeats", "5", "--sweep-m", "1", "4", "16", "--holdout", "65",
+        "--loop", "sim", "--out", out,
+        "--", "--lanes", str(lanes), "--device", "cuda",
+    ], capture_output=True, text=True)
+    print(f"\n=== CRC32 L={lanes} (rc={r.returncode}) ===")
+    print(r.stdout if r.returncode == 0 else r.stderr[-2500:])
 ```
-Expected on T4 (`results/crc32_breakdown_t4.json`): 4096 lanes loop "verified", N_rec ~4.8 (rec M ~44),
-current M 65 vs rec M ~44: expect "already batched at M=65 (>= recommended M), no gain" (or a small gain if current M is lower). CPU run: `results/stalls_crc32_cpu.md`.
-Local: `E:\gpu-yosys-sim\.venv\Scripts\python.exe -m wheelbase.stallfinder run examples/gysim_crc32_stalls.py ...`
-(venv has `pip install -e E:\wheelbase-lab --no-deps`; set `YOWASP_CACHE_DIR=D:\re-suite\cache\YoWASP`).
-Real-model: `python tools/real_ab.py --self-check --stalls` also writes `<out>_stalls.json`.
+Expected on T4 (per `results/crc32_breakdown_t4.json`):
+- `L=4096`: `sim` loop `verified`, `N_rec ≈ 4.8`, whole-test predicted gain small (`sim` ≈ 3.5% share).
+- `L=262144`: `N_rec ≈ 0.2`, `checker` dominates warm share (~59%), `synth` shows large `one_time_s`.
 
-## Colab T4: stall finder on gysim communication blocks (Hamming, scrambler, FIR)
-Needs the `stall-finder` branch on GitHub (the cell clones it with `-b stall-finder`).
+## Colab T4: gysim CRC32 End-to-End Stall-Fix A/B (Baseline vs `--cache-synth --vec-checker`)
+Runs the exact baseline first (populating the synthesized netlist on disk), then runs
+the optimized arm (`--cache-synth --vec-checker`) at 262,144 lanes and prints the
+before/after wall-clock speedup alongside the stallfinder Amdahl ceiling.
 ```python
-# ── stall finder: gysim comms blocks (T4) ──
+# ── Wheelbase Stall Finder: gysim CRC32 End-to-End A/B (T4, 262,144 lanes) ──
 from google.colab import userdata
-import os, subprocess, sys
-T = userdata.get("GITHUB_TOKEN"); os.chdir("/content")
-os.system(f"rm -rf gpu-yosys-sim; git clone -q https://{T}@github.com/sttbalan-bit/gpu-yosys-sim.git")
-os.system(f"rm -rf wheelbase-lab; git clone -q -b stall-finder https://{T}@github.com/sttbalan-bit/wheelbase-lab.git")
-os.system("pip -q install -e /content/gpu-yosys-sim -e /content/wheelbase-lab yowasp-yosys")
+import json, os, subprocess, sys
+T = userdata.get("GITHUB_TOKEN")
+os.chdir("/content")
+for r in ("gpu-yosys-sim", "wheelbase-lab"):
+    os.system(f"rm -rf {r}; git clone -q https://{T}@github.com/sttbalan-bit/{r}.git")
+os.system("pip -q install -e /content/gpu-yosys-sim yowasp-yosys")
+os.system("pip -q install -e /content/wheelbase-lab --no-deps")
 os.system("nvidia-smi -L")
-for block in ("hamming", "scrambler", "fir"):
-    for lanes in (4096, 65536):
-        out = f"results/stalls_{block}_t4_{lanes}.json"
-        subprocess.run([sys.executable, "-m", "wheelbase.stallfinder", "run", f"examples/gysim_{block}_stalls.py",
-            "--repeats", "5", "--sweep-m", "1", "4", "16", "--holdout", "65", "--loop", "sim", "--out", out,
-            "--", "--lanes", str(lanes), "--device", "cuda"], cwd="/content/wheelbase-lab")
-        print(f"===== {block} {lanes} lanes"); print(open(f"/content/wheelbase-lab/{out[:-5]}.md").read())
-```
-Paste back the six printed reports. CPU runs: `results/stalls_{hamming,scrambler,fir}_cpu.md`.
 
-## Colab T4: stall finder on the airflow test (2D lattice-Boltzmann, NACA 0012)
-```python
-# ── stall finder: airflow LBM (T4) ──
-from google.colab import userdata
-import os, subprocess, sys
-T = userdata.get("GITHUB_TOKEN"); os.chdir("/content")
-os.system(f"rm -rf wheelbase-lab; git clone -q -b stall-finder https://{T}@github.com/sttbalan-bit/wheelbase-lab.git")
-os.system("pip -q install -e /content/wheelbase-lab"); os.system("nvidia-smi -L")
-W = "/content/wheelbase-lab"
-print(subprocess.run([sys.executable, "examples/aero_lbm_stalls.py", "--self-check", "--device", "cuda"],
-                     cwd=W, capture_output=True, text=True).stdout[-800:])
-for H, Wd in ((48, 128), (192, 512)):
-    out = f"results/stalls_aero_t4_{H}x{Wd}.json"
-    subprocess.run([sys.executable, "-m", "wheelbase.stallfinder", "run", "examples/aero_lbm_stalls.py",
-        "--repeats", "5", "--sweep-m", "1", "2", "16", "--holdout", "4", "--loop", "solve", "--out", out,
-        "--", "--H", str(H), "--W", str(Wd), "--device", "cuda"], cwd=W)
-    print(f"===== grid {H}x{Wd}"); print(open(f"{W}/{out[:-5]}.md").read())
-```
-Paste back the self-check line and both reports. Batching = M angle cases per tensor; current M = 1.
+SCRIPT = "/content/wheelbase-lab/examples/gysim_crc32_stalls.py"
+arms = [
+    ("baseline", "/content/wheelbase-lab/results/stalls_crc32_t4_L262144_base.json", []),
+    ("opt",      "/content/wheelbase-lab/results/stalls_crc32_t4_L262144_opt.json",  ["--cache-synth", "--vec-checker"]),
+]
+for label, out, extra in arms:
+    cmd = [
+        sys.executable, "-m", "wheelbase.stallfinder", "run", SCRIPT,
+        "--repeats", "5", "--out", out,
+        "--", "--lanes", "262144", "--device", "cuda", *extra,
+    ]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    print(f"\n=== {label} (rc={r.returncode}) ===")
+    print(r.stdout if r.returncode == 0 else r.stderr[-2500:])
 
-## Colab T4: Doppler wheelbase skid buffer in gysim, original + retimed (horizon sweep + stall finder)
-```python
-# ── skid buffer (T4) ──
-from google.colab import userdata
-import os, subprocess, sys
-T = userdata.get("GITHUB_TOKEN"); os.chdir("/content")
-os.system(f"rm -rf gpu-yosys-sim; git clone -q https://{T}@github.com/sttbalan-bit/gpu-yosys-sim.git")
-os.system(f"rm -rf wheelbase-lab; git clone -q -b stall-finder https://{T}@github.com/sttbalan-bit/wheelbase-lab.git")
-os.system("pip -q install -e /content/gpu-yosys-sim -e /content/wheelbase-lab yowasp-yosys")
-W = "/content/wheelbase-lab"
-# 8192 lanes = 4096 lags per design and depth; 3122 cycles each (64K lanes ran out of GPU memory)
-r = subprocess.run([sys.executable, "examples/gysim_skid_stalls.py", "--lanes", "8192", "--designs", "orig", "retimed",
-                    "--depths", "2", "3", "4", "5", "--device", "cuda", "--out", "results/skid_research_t4.json"],
-                   cwd=W, capture_output=True, text=True)
-print("===== horizon sweep 8K lanes (exact lanes / lanes)"); print(r.stdout[-1500:] or r.stderr[-1500:])
-for lanes in (4096, 65536):
-    out = f"results/stalls_skid_t4_{lanes}.json"
-    subprocess.run([sys.executable, "-m", "wheelbase.stallfinder", "run", "examples/gysim_skid_stalls.py",
-        "--repeats", "5", "--sweep-m", "1", "4", "16", "--holdout", "65", "--loop", "sim", "--out", out,
-        "--", "--lanes", str(lanes), "--device", "cuda"], cwd=W)
-    print(f"===== stall finder {lanes} lanes"); print(open(f"{W}/{out[:-5]}.md").read())
+b = json.load(open(arms[0][1]))
+o = json.load(open(arms[1][1]))
+warm_x = b["total"]["warm_s"] / o["total"]["warm_s"]
+cold_x = b["total"]["cold_s"] / o["total"]["cold_s"]
+chk_x  = b["stages"]["checker"]["warm_median_s"] / o["stages"]["checker"]["warm_median_s"]
+print(f"\n==== End-to-End A/B (262,144 lanes, T4) ====")
+print(f"Warm whole-test : {b['total']['warm_s']:.3f}s -> {o['total']['warm_s']:.3f}s  ({warm_x:.2f}x; Amdahl ceiling was {b['stages']['checker']['fix_ceiling_x']:.2f}x)")
+print(f"Cold whole-test : {b['total']['cold_s']:.3f}s -> {o['total']['cold_s']:.3f}s  ({cold_x:.2f}x)")
+print(f"Checker stage   : {b['stages']['checker']['warm_median_s']*1e3:.1f}ms -> {o['stages']['checker']['warm_median_s']*1e3:.1f}ms  ({chk_x:.1f}x)")
 ```

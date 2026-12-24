@@ -1,76 +1,177 @@
-"""Orchestrates cold / warm / sweep runs, each in fresh worker subprocesses."""
+"""Runner coordinating cold fresh-process runs, warm repeats, and alternating M sweeps."""
+
+from __future__ import annotations
+
 import json
 import os
+import statistics
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from statistics import median
+from typing import Any
 
 from .report import summarize, to_markdown
 
-_ROOT = str(Path(__file__).resolve().parents[2])
+
+class RunnerError(RuntimeError):
+    """Raised when a worker subprocess fails."""
+
+    def __init__(self, message: str, returncode: int = 1) -> None:
+        super().__init__(message)
+        self.returncode = returncode
 
 
-def _spawn(python, script, args, times, warmup, tmpdir, plan=None):
-    """Run one worker; return the session results it appended."""
-    fd, path = tempfile.mkstemp(suffix=".jsonl", dir=tmpdir)  # not system TEMP (C:)
-    os.close(fd)
-    env = dict(os.environ, WHEELBASE_SF_OUT=path,
-               PYTHONPATH=os.pathsep.join(filter(None, [_ROOT, os.environ.get("PYTHONPATH")])))
+def _invoke_worker(
+    python: str,
+    script: str,
+    args: list[str],
+    out_jsonl: str,
+    times: int = 1,
+    plan_list_path: str | None = None,
+) -> list[dict[str, Any]]:
+    cmd = [python, "-m", "wheelbase.stallfinder._worker", script]
+    if plan_list_path is not None:
+        cmd += ["--plan-list", plan_list_path]
+    else:
+        cmd += ["--times", str(times)]
+    if args:
+        cmd += ["--", *args]
+
+    env = os.environ.copy()
+    env["WHEELBASE_SF_OUT"] = out_jsonl
     env.pop("WHEELBASE_SF_PLAN", None)
-    if plan:
-        env["WHEELBASE_SF_PLAN"] = json.dumps(plan)
-    cmd = [python, "-m", "wheelbase.stallfinder._worker", script, "--times", str(times)]
-    if warmup:
-        cmd.append("--warmup")
-    cmd += ["--", *args] if args else []
-    try:
-        p = subprocess.run(cmd, env=env, capture_output=True, text=True)
-        if p.returncode:
-            raise RuntimeError(p.stderr.strip() or f"worker exited {p.returncode}")
-        with open(path, encoding="utf-8") as f:
-            return [json.loads(line) for line in f if line.strip()]
-    finally:
-        os.unlink(path)
+    # Ensure wheelbase package is importable in the worker even if not pip-installed yet
+    pkg_root = str(Path(__file__).resolve().parents[2])
+    existing_pp = env.get("PYTHONPATH", "")
+    if pkg_root not in existing_pp.split(os.pathsep):
+        env["PYTHONPATH"] = pkg_root + (os.pathsep + existing_pp if existing_pp else "")
+
+    proc = subprocess.run(cmd, capture_output=True, text=True, env=env)
+    if proc.returncode != 0:
+        msg = (proc.stderr or proc.stdout or f"worker exited with code {proc.returncode}").strip()
+        raise RunnerError(msg, returncode=proc.returncode)
+
+    if not os.path.exists(out_jsonl):
+        raise RunnerError(
+            f"stallfinder: {script} produced no session results (did main(argv) open sf.session()?)",
+            returncode=2,
+        )
+    records: list[dict[str, Any]] = []
+    with open(out_jsonl, encoding="utf-8") as fh:
+        for line in fh:
+            line = line.strip()
+            if line:
+                records.append(json.loads(line))
+    return records
 
 
-def run(script, args, repeats=5, sweep_m=None, holdout=None, loop=None,
-        python=sys.executable, out=None):
-    if sweep_m is not None and (len(set(sweep_m)) < 2 or loop is None):
-        raise ValueError("sweep_m needs >= 2 distinct values and a loop name")
-    if holdout is not None and sweep_m is not None and holdout in sweep_m:
-        raise ValueError("holdout must not be one of sweep_m")
-    tmp = Path(out).parent if out else Path(_ROOT) / "build" / "stallfinder"
-    tmp.mkdir(parents=True, exist_ok=True)
-    cold = _spawn(python, script, args, 1, False, tmp)
-    if not cold:
-        raise ValueError(f"{script}: main() opened no sf.session")
-    cold = cold[0]
-    warm = _spawn(python, script, args, max(1, repeats - 1), True, tmp)
-    sweep = None
-    if sweep_m:
-        ms = list(dict.fromkeys(sweep_m)) + ([holdout] if holdout is not None else [])
-        runs = {m: [] for m in ms}
-        for i in range(max(3, repeats - 1)):
-            for m in (ms if i % 2 == 0 else ms[::-1]):
-                runs[m] += _spawn(python, script, args, 1, True, tmp, {"loop_m": {loop: m}})
-        def per_cycle(m):
-            for r in runs[m]:
-                if loop not in r["loops"]:
-                    raise ValueError(f"loop '{loop}' not found; loops seen: {sorted(r['loops'])}")
-            return median(r["loops"][loop]["seconds"] / r["loops"][loop]["cycles"] for r in runs[m])
-        def digest(m):
-            ds = {r["output_digest"] for r in runs[m]}
-            return ds.pop() if len(ds) == 1 else f"inconsistent:{m}"  # distinct per M so report sees disagreement
-        sm = list(dict.fromkeys(sweep_m))
-        sweep = {loop: {"per_cycle_s": {m: per_cycle(m) for m in sm},
-                        "holdout_m": holdout,
-                        "holdout_s": per_cycle(holdout) if holdout is not None else None,
-                        "digests": {m: digest(m) for m in ms}}}
-    summary = summarize(warm, cold, sweep)
-    if out:
-        Path(out).parent.mkdir(parents=True, exist_ok=True)
-        Path(out).write_text(json.dumps(summary, indent=2), encoding="utf-8")
-        Path(out).with_suffix(".md").write_text(to_markdown(summary), encoding="utf-8")
+def run(
+    script: str,
+    args: list[str] | None = None,
+    repeats: int = 5,
+    sweep_m: list[int] | None = None,
+    holdout: int | None = None,
+    loop: str | None = None,
+    python: str = sys.executable,
+    out: str | None = None,
+) -> dict[str, Any]:
+    """Run cold + warm repeats and optional alternating M sweep with holdout check."""
+    args = list(args or [])
+    if repeats < 1:
+        raise ValueError("repeats must be >= 1")
+    if sweep_m is not None:
+        if holdout is not None and holdout in sweep_m:
+            raise ValueError(f"holdout M={holdout} must not appear in sweep_m={sweep_m}")
+        if len(set(sweep_m)) < 2:
+            raise ValueError("sweep_m requires at least 2 distinct M values")
+
+    with tempfile.TemporaryDirectory(prefix="wheelbase_sf_") as tmp:
+        # Run 1 in a fresh process is cold; calls 2..repeats in the same process are warm.
+        cold_warm_file = os.path.join(tmp, "cold_warm.jsonl")
+        runs = _invoke_worker(python, script, args, cold_warm_file, times=repeats)
+        if not runs:
+            raise RunnerError(f"stallfinder: {script} recorded zero sessions", returncode=2)
+
+        cold = runs[0]
+        warm = runs[1:] if len(runs) > 1 else [runs[0]]
+
+        sweep_data: dict[str, dict[str, Any]] | None = None
+        if sweep_m is not None:
+            loop_name = loop
+            if loop_name is None:
+                # Auto-detect the single loop stage if unambiguous
+                loop_keys = list(warm[0].get("loops", {}).keys())
+                if len(loop_keys) != 1:
+                    raise ValueError(
+                        f"specify --loop explicitly (found loops: {loop_keys})"
+                    )
+                loop_name = loop_keys[0]
+
+            all_m = list(sweep_m) + ([holdout] if holdout is not None else [])
+            n_rounds = max(3, repeats - 1)
+
+            # Build a single warm worker plan: 1 throwaway warmup call (at sweep_m[0]),
+            # followed by alternating forward/reversed rounds over all_m so every M
+            # gets equal warm repeats and zero first-call confound.
+            plans: list[dict[str, Any]] = [{"loop_m": {loop_name: int(all_m[0])}}]
+            scheduled_m: list[int] = []
+            for r_idx in range(n_rounds):
+                order = all_m if r_idx % 2 == 0 else list(reversed(all_m))
+                for m_val in order:
+                    plans.append({"loop_m": {loop_name: int(m_val)}})
+                    scheduled_m.append(int(m_val))
+
+            plan_path = os.path.join(tmp, "sweep_plans.json")
+            with open(plan_path, "w", encoding="utf-8") as fh:
+                json.dump(plans, fh)
+
+            sweep_file = os.path.join(tmp, "sweep.jsonl")
+            sweep_runs = _invoke_worker(
+                python, script, args, sweep_file, plan_list_path=plan_path
+            )
+            # Drop the warmup call (index 0)
+            measured = sweep_runs[1:]
+            if len(measured) != len(scheduled_m):
+                raise RunnerError(
+                    f"expected {len(scheduled_m)} sweep sessions, got {len(measured)}"
+                )
+
+            by_m: dict[int, list[float]] = {int(m): [] for m in all_m}
+            digests: dict[int, str | None] = {}
+            for m_val, rec in zip(scheduled_m, measured):
+                lp_info = rec.get("loops", {}).get(loop_name)
+                if lp_info is None:
+                    raise RunnerError(
+                        f"loop '{loop_name}' not recorded in sweep run for M={m_val}"
+                    )
+                cycles = max(1, int(lp_info["cycles"]))
+                by_m[m_val].append(float(lp_info["seconds"]) / cycles)
+                if m_val not in digests:
+                    digests[m_val] = rec.get("output_digest")
+
+            per_cycle_s = {int(m): float(statistics.median(by_m[int(m)])) for m in sweep_m}
+            holdout_s = (
+                float(statistics.median(by_m[int(holdout)]))
+                if holdout is not None
+                else None
+            )
+            sweep_data = {
+                loop_name: {
+                    "per_cycle_s": per_cycle_s,
+                    "holdout_m": int(holdout) if holdout is not None else None,
+                    "holdout_s": holdout_s,
+                    "digests": {str(k): v for k, v in digests.items()},
+                }
+            }
+
+    summary = summarize(warm, cold=cold, sweep=sweep_data)
+
+    if out is not None:
+        out_path = Path(out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+        md_path = out_path.with_suffix(".md")
+        md_path.write_text(to_markdown(summary), encoding="utf-8")
+
     return summary

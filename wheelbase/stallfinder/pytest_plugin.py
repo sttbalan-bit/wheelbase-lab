@@ -1,43 +1,56 @@
-"""pytest plugin: `stalls` fixture times a test's stages; enable with -p wheelbase.stallfinder.pytest_plugin."""
+"""pytest plugin providing the `stalls` Session fixture and terminal stall summary.
+
+Enable with: `pytest -p wheelbase.stallfinder.pytest_plugin`
+"""
+
+from __future__ import annotations
+
 import json
 import os
 import re
+from pathlib import Path
+from typing import Any, Iterator
 
 import pytest
 
-from wheelbase.stallfinder import core, report
+from .core import Session, session
+from .report import summarize
 
-_LINES = pytest.StashKey[list]()
+_RECORDS_KEY = "_stallfinder_records"
 
 
-@pytest.hookimpl(hookwrapper=True)
-def pytest_runtest_makereport(item, call):
-    rep = (yield).get_result()
-    if rep.when == "call":
-        item._stalls_failed = rep.failed
+def _sanitize_nodeid(nodeid: str) -> str:
+    return re.sub(r"[/:\[\]\\]+", "_", nodeid).strip("_")
 
 
 @pytest.fixture
-def stalls(request):
-    node = request.node
-    s = core.session(node.nodeid, os.environ.get("STALLS_DEVICE", "cpu"))
-    s.__enter__()
-    yield s
-    failed = getattr(node, "_stalls_failed", False)
-    s.__exit__(AssertionError if failed else None, None, None)
-    res = s.result()
-    path = request.config.rootpath / "results" / "stalls" / (re.sub(r'[^\w.\-]', "_", node.nodeid) + ".json")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(res), encoding="utf-8")
-    lines = request.config.stash.setdefault(_LINES, [])
-    if res["stages"]:
-        rs = report.summarize([res])
-        top = rs["ranking"][0]
-        lines.append(f"{node.nodeid}: biggest stall {top} {rs['stages'][top]['share_pct']:.1f}%")
-    else:
-        lines.append(f"{node.nodeid}: no stages recorded")
+def stalls(request: pytest.FixtureRequest) -> Iterator[Session]:
+    device = os.environ.get("STALLS_DEVICE", "cpu")
+    sess = session(request.node.nodeid, device=device)
+    with sess:
+        yield sess
+
+    summary = summarize([sess.result()])
+    root = Path(str(request.config.rootpath))
+    out_dir = root / "results" / "stalls"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_file = out_dir / f"{_sanitize_nodeid(request.node.nodeid)}.json"
+    out_file.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+
+    records: list[tuple[str, dict[str, Any]]] = getattr(request.config, _RECORDS_KEY, [])
+    records.append((request.node.nodeid, summary))
+    setattr(request.config, _RECORDS_KEY, records)
 
 
-def pytest_terminal_summary(terminalreporter, config):
-    for line in config.stash.get(_LINES, []):
-        terminalreporter.write_line(line)
+def pytest_terminal_summary(terminalreporter: Any, exitstatus: int, config: Any) -> None:
+    records: list[tuple[str, dict[str, Any]]] = getattr(config, _RECORDS_KEY, [])
+    if not records:
+        return
+    terminalreporter.section("stallfinder summary")
+    for nodeid, summary in records:
+        if summary["ranking"]:
+            top = summary["ranking"][0]
+            share = summary["stages"][top]["share_pct"]
+            terminalreporter.write_line(f"{nodeid}: biggest stall {top} {share:.1f}%")
+        else:
+            terminalreporter.write_line(f"{nodeid}: no stages recorded")
