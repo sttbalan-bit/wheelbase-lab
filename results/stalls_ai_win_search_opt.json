@@ -1,0 +1,77 @@
+{
+  "name": "mock_ai_q24_m24_llm20ms",
+  "device": "cpu",
+  "repeats": 4,
+  "stages": {
+    "init": {
+      "cold_s": 0.35189760000002934,
+      "warm_median_s": 0.0005151499999556108,
+      "spread_s": 0.00011779999999816937,
+      "share_pct": 0.8771003842042917,
+      "one_time_s": 0.35138245000007373,
+      "count": 1,
+      "fix_ceiling_x": 1.0088196269434813,
+      "flags": []
+    },
+    "embed": {
+      "cold_s": 0.0001490999998168263,
+      "warm_median_s": 3.645000003871246e-05,
+      "spread_s": 6.900000016685226e-06,
+      "share_pct": 0.06206019419772095,
+      "one_time_s": 0.00011264999977811385,
+      "count": 1,
+      "fix_ceiling_x": 1.000618969505584,
+      "flags": []
+    },
+    "search": {
+      "cold_s": 0.03445849999980055,
+      "warm_median_s": 0.03808019999996759,
+      "spread_s": 0.0015098999999736407,
+      "share_pct": 64.83579162074318,
+      "one_time_s": -0.0036217000001670385,
+      "count": 1,
+      "fix_ceiling_x": 2.8268747796136853,
+      "flags": []
+    },
+    "rerank": {
+      "cold_s": 5.350000014914258e-05,
+      "warm_median_s": 6.159999998089916e-05,
+      "spread_s": 3.900000137946336e-06,
+      "share_pct": 0.10488087674441733,
+      "one_time_s": -8.099999831756577e-06,
+      "count": 1,
+      "fix_ceiling_x": 1.0010464969107256,
+      "flags": []
+    },
+    "generate": {
+      "cold_s": 0.020075600000154736,
+      "warm_median_s": 0.020039900000028865,
+      "spread_s": 2.4400000256719068e-05,
+      "share_pct": 34.12016692411039,
+      "one_time_s": 3.5700000125871156e-05,
+      "count": 1,
+      "fix_ceiling_x": 1.5153665640140823,
+      "flags": []
+    }
+  },
+  "total": {
+    "warm_s": 0.05892464999999447,
+    "cold_s": 0.4070753999999397,
+    "unstaged_pct": 0.32473676130925183,
+    "overhead_s": 6.000000212225132e-07,
+    "sync_count": 0
+  },
+  "ranking": [
+    "search",
+    "generate",
+    "init",
+    "rerank",
+    "embed"
+  ],
+  "ties": [],
+  "loops": {},
+  "warnings": [],
+  "verdict": [
+    "Biggest stall: search (64.8%, ceiling 2.83x)."
+  ]
+}
