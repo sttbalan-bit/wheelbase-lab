@@ -1,0 +1,278 @@
+{
+ "lanes": 4096,
+ "cycles": 3123,
+ "device": "cpu",
+ "ref_lanes": 4096,
+ "orig_L4": {
+  "horizon_exact_lanes": 2048,
+  "horizon_lanes": 2048,
+  "horizon_formula": "ceil((L-1)*2^16/step)",
+  "burst60_cycles_buf_mean": 79.634765625,
+  "burst60_cycles_nobuf_mean": 82.7509765625,
+  "burst60_cycles_by_lag": {
+   "1%": [
+    60,
+    60
+   ],
+   "11%": [
+    64,
+    67
+   ],
+   "21%": [
+    72,
+    75
+   ],
+   "30%": [
+    82,
+    85
+   ],
+   "40%": [
+    95,
+    99
+   ],
+   "50%": [
+    114,
+    119
+   ]
+  },
+  "stream_throughput_mean": 0.7448421716690063
+ },
+ "orig_L8": {
+  "horizon_exact_lanes": 2048,
+  "horizon_lanes": 2048,
+  "horizon_formula": "ceil((L-1)*2^16/step)",
+  "burst60_cycles_buf_mean": 74.6328125,
+  "burst60_cycles_nobuf_mean": 82.7509765625,
+  "burst60_cycles_by_lag": {
+   "1%": [
+    60,
+    60
+   ],
+   "11%": [
+    60,
+    67
+   ],
+   "21%": [
+    67,
+    75
+   ],
+   "30%": [
+    76,
+    85
+   ],
+   "40%": [
+    88,
+    99
+   ],
+   "50%": [
+    106,
+    119
+   ]
+  },
+  "stream_throughput_mean": 0.7448421716690063
+ },
+ "orig_L16": {
+  "horizon_exact_lanes": 2048,
+  "horizon_lanes": 2048,
+  "horizon_formula": "ceil((L-1)*2^16/step)",
+  "burst60_cycles_buf_mean": 66.564453125,
+  "burst60_cycles_nobuf_mean": 82.7509765625,
+  "burst60_cycles_by_lag": {
+   "1%": [
+    60,
+    60
+   ],
+   "11%": [
+    60,
+    67
+   ],
+   "21%": [
+    60,
+    75
+   ],
+   "30%": [
+    65,
+    85
+   ],
+   "40%": [
+    75,
+    99
+   ],
+   "50%": [
+    90,
+    119
+   ]
+  },
+  "stream_throughput_mean": 0.7448421716690063
+ },
+ "orig_L32": {
+  "horizon_exact_lanes": 2048,
+  "horizon_lanes": 2048,
+  "horizon_formula": "ceil((L-1)*2^16/step)",
+  "burst60_cycles_buf_mean": 60.0,
+  "burst60_cycles_nobuf_mean": 82.7509765625,
+  "burst60_cycles_by_lag": {
+   "1%": [
+    60,
+    60
+   ],
+   "11%": [
+    60,
+    67
+   ],
+   "21%": [
+    60,
+    75
+   ],
+   "30%": [
+    60,
+    85
+   ],
+   "40%": [
+    60,
+    99
+   ],
+   "50%": [
+    60,
+    119
+   ]
+  },
+  "stream_throughput_mean": 0.7448421716690063
+ },
+ "retimed_L4": {
+  "horizon_exact_lanes": 2048,
+  "horizon_lanes": 2048,
+  "horizon_formula": "ceil((L-1)*2^16/step) + 1",
+  "burst60_cycles_buf_mean": 79.24267578125,
+  "burst60_cycles_nobuf_mean": 82.7509765625,
+  "burst60_cycles_by_lag": {
+   "1%": [
+    60,
+    60
+   ],
+   "11%": [
+    64,
+    67
+   ],
+   "21%": [
+    72,
+    75
+   ],
+   "30%": [
+    82,
+    85
+   ],
+   "40%": [
+    94,
+    99
+   ],
+   "50%": [
+    113,
+    119
+   ]
+  },
+  "stream_throughput_mean": 0.7449242472648621
+ },
+ "retimed_L8": {
+  "horizon_exact_lanes": 2048,
+  "horizon_lanes": 2048,
+  "horizon_formula": "ceil((L-1)*2^16/step) + 1",
+  "burst60_cycles_buf_mean": 74.2529296875,
+  "burst60_cycles_nobuf_mean": 82.7509765625,
+  "burst60_cycles_by_lag": {
+   "1%": [
+    60,
+    60
+   ],
+   "11%": [
+    60,
+    67
+   ],
+   "21%": [
+    67,
+    75
+   ],
+   "30%": [
+    76,
+    85
+   ],
+   "40%": [
+    88,
+    99
+   ],
+   "50%": [
+    105,
+    119
+   ]
+  },
+  "stream_throughput_mean": 0.7449242472648621
+ },
+ "retimed_L16": {
+  "horizon_exact_lanes": 2048,
+  "horizon_lanes": 2048,
+  "horizon_formula": "ceil((L-1)*2^16/step) + 1",
+  "burst60_cycles_buf_mean": 66.2470703125,
+  "burst60_cycles_nobuf_mean": 82.7509765625,
+  "burst60_cycles_by_lag": {
+   "1%": [
+    60,
+    60
+   ],
+   "11%": [
+    60,
+    67
+   ],
+   "21%": [
+    60,
+    75
+   ],
+   "30%": [
+    64,
+    85
+   ],
+   "40%": [
+    74,
+    99
+   ],
+   "50%": [
+    89,
+    119
+   ]
+  },
+  "stream_throughput_mean": 0.7449242472648621
+ },
+ "retimed_L32": {
+  "horizon_exact_lanes": 2048,
+  "horizon_lanes": 2048,
+  "horizon_formula": "ceil((L-1)*2^16/step) + 1",
+  "burst60_cycles_buf_mean": 60.0,
+  "burst60_cycles_nobuf_mean": 82.7509765625,
+  "burst60_cycles_by_lag": {
+   "1%": [
+    60,
+    60
+   ],
+   "11%": [
+    60,
+    67
+   ],
+   "21%": [
+    60,
+    75
+   ],
+   "30%": [
+    60,
+    85
+   ],
+   "40%": [
+    60,
+    99
+   ],
+   "50%": [
+    60,
+    119
+   ]
+  },
+  "stream_throughput_mean": 0.7449242472648621
+ }
+}

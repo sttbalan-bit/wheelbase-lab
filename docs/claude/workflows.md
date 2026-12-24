@@ -325,3 +325,77 @@ print(subprocess.run([sys.executable, "/content/wheelbase-lab/tools/gysim_checks
 If wheelbase-lab won't clone with the token, upload `tools/gysim_checks.py` to /content and
 run it from there. Read: `n_rec_cycles` = launch cost in cycles; if it is large (>> 1),
 batching (bigger M) speeds GPU tests by about (1 + n_rec)/(1 + n_rec/M).
+
+## Colab T4: Whole-Test Stall Finder on gysim CRC32 (4096 & 262144 lanes)
+Runs `examples/gysim_crc32_stalls.py` with cold/warm separation and an alternating
+M-sweep (`1, 4, 16`) verified on held-out `M=65`, eliminating the cold-vs-warm
+order confound from `results/crc32_breakdown_t4.json`.
+```python
+# ── Wheelbase Stall Finder: gysim CRC32 (T4) ──
+from google.colab import userdata
+import os, subprocess, sys
+T = userdata.get("GITHUB_TOKEN")
+os.chdir("/content")
+for r in ("gpu-yosys-sim", "wheelbase-lab"):
+    os.system(f"rm -rf {r}; git clone -q https://{T}@github.com/sttbalan-bit/{r}.git")
+os.system("pip -q install -e /content/gpu-yosys-sim yowasp-yosys")
+os.system("pip -q install -e /content/wheelbase-lab --no-deps")
+os.system("nvidia-smi -L")
+
+for lanes in (4096, 262144):
+    out = f"/content/wheelbase-lab/results/stalls_crc32_t4_L{lanes}.json"
+    r = subprocess.run([
+        sys.executable, "-m", "wheelbase.stallfinder", "run",
+        "/content/wheelbase-lab/examples/gysim_crc32_stalls.py",
+        "--repeats", "5", "--sweep-m", "1", "4", "16", "--holdout", "65",
+        "--loop", "sim", "--out", out,
+        "--", "--lanes", str(lanes), "--device", "cuda",
+    ], capture_output=True, text=True)
+    print(f"\n=== CRC32 L={lanes} (rc={r.returncode}) ===")
+    print(r.stdout if r.returncode == 0 else r.stderr[-2500:])
+```
+Expected on T4 (per `results/crc32_breakdown_t4.json`):
+- `L=4096`: `sim` loop `verified`, `N_rec ≈ 4.8`, whole-test predicted gain small (`sim` ≈ 3.5% share).
+- `L=262144`: `N_rec ≈ 0.2`, `checker` dominates warm share (~59%), `synth` shows large `one_time_s`.
+
+## Colab T4: gysim CRC32 End-to-End Stall-Fix A/B (Baseline vs `--cache-synth --vec-checker`)
+Runs the exact baseline first (populating the synthesized netlist on disk), then runs
+the optimized arm (`--cache-synth --vec-checker`) at 262,144 lanes and prints the
+before/after wall-clock speedup alongside the stallfinder Amdahl ceiling.
+```python
+# ── Wheelbase Stall Finder: gysim CRC32 End-to-End A/B (T4, 262,144 lanes) ──
+from google.colab import userdata
+import json, os, subprocess, sys
+T = userdata.get("GITHUB_TOKEN")
+os.chdir("/content")
+for r in ("gpu-yosys-sim", "wheelbase-lab"):
+    os.system(f"rm -rf {r}; git clone -q https://{T}@github.com/sttbalan-bit/{r}.git")
+os.system("pip -q install -e /content/gpu-yosys-sim yowasp-yosys")
+os.system("pip -q install -e /content/wheelbase-lab --no-deps")
+os.system("nvidia-smi -L")
+
+SCRIPT = "/content/wheelbase-lab/examples/gysim_crc32_stalls.py"
+arms = [
+    ("baseline", "/content/wheelbase-lab/results/stalls_crc32_t4_L262144_base.json", []),
+    ("opt",      "/content/wheelbase-lab/results/stalls_crc32_t4_L262144_opt.json",  ["--cache-synth", "--vec-checker"]),
+]
+for label, out, extra in arms:
+    cmd = [
+        sys.executable, "-m", "wheelbase.stallfinder", "run", SCRIPT,
+        "--repeats", "5", "--out", out,
+        "--", "--lanes", "262144", "--device", "cuda", *extra,
+    ]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    print(f"\n=== {label} (rc={r.returncode}) ===")
+    print(r.stdout if r.returncode == 0 else r.stderr[-2500:])
+
+b = json.load(open(arms[0][1]))
+o = json.load(open(arms[1][1]))
+warm_x = b["total"]["warm_s"] / o["total"]["warm_s"]
+cold_x = b["total"]["cold_s"] / o["total"]["cold_s"]
+chk_x  = b["stages"]["checker"]["warm_median_s"] / o["stages"]["checker"]["warm_median_s"]
+print(f"\n==== End-to-End A/B (262,144 lanes, T4) ====")
+print(f"Warm whole-test : {b['total']['warm_s']:.3f}s -> {o['total']['warm_s']:.3f}s  ({warm_x:.2f}x; Amdahl ceiling was {b['stages']['checker']['fix_ceiling_x']:.2f}x)")
+print(f"Cold whole-test : {b['total']['cold_s']:.3f}s -> {o['total']['cold_s']:.3f}s  ({cold_x:.2f}x)")
+print(f"Checker stage   : {b['stages']['checker']['warm_median_s']*1e3:.1f}ms -> {o['stages']['checker']['warm_median_s']*1e3:.1f}ms  ({chk_x:.1f}x)")
+```

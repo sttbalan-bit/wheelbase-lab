@@ -1,0 +1,108 @@
+{
+  "stages": {
+    "checker": {
+      "cold_s": 0.0008001000005606329,
+      "warm_median_s": 0.000811200000498502,
+      "spread_s": 0.0005546000011236174,
+      "one_time_s": -1.1099999937869143e-05,
+      "count": 1,
+      "flags": [],
+      "share_pct": 0.08978687079511447,
+      "fix_ceiling_x": 1.0008987437535526
+    },
+    "compile": {
+      "cold_s": 0.02234419999876991,
+      "warm_median_s": 0.019397650000428257,
+      "spread_s": 0.06781080000109796,
+      "one_time_s": 0.002946549998341652,
+      "count": 1,
+      "flags": [],
+      "share_pct": 2.1470097303340916,
+      "fix_ceiling_x": 1.0219428754366837
+    },
+    "setup": {
+      "cold_s": 0.0027263000010862015,
+      "warm_median_s": 0.0009514000003036927,
+      "spread_s": 0.0005384999985835748,
+      "one_time_s": 0.0017749000007825089,
+      "count": 1,
+      "flags": [],
+      "share_pct": 0.10530476929147542,
+      "fix_ceiling_x": 1.0010542377279525
+    },
+    "sim": {
+      "cold_s": 0.5029488000000129,
+      "warm_median_s": 0.5169992499995715,
+      "spread_s": 0.02365780000036466,
+      "one_time_s": -0.014050449999558623,
+      "count": 1,
+      "flags": [],
+      "share_pct": 57.223551321938544,
+      "fix_ceiling_x": 2.337971944729512
+    },
+    "stimulus": {
+      "cold_s": 0.30908219999946596,
+      "warm_median_s": 0.36519349999980477,
+      "spread_s": 0.022124900000562775,
+      "one_time_s": -0.056111300000338815,
+      "count": 1,
+      "flags": [],
+      "share_pct": 40.4210818288315,
+      "fix_ceiling_x": 1.678532337415821
+    },
+    "synth": {
+      "cold_s": 0.00010639999891282059,
+      "warm_median_s": 0.00011984999946434982,
+      "spread_s": 4.889999945589807e-05,
+      "one_time_s": -1.3450000551529229e-05,
+      "count": 1,
+      "flags": [],
+      "share_pct": 0.01326547880927915,
+      "fix_ceiling_x": 1.000132682441501
+    }
+  },
+  "total": {
+    "warm_s": 0.9034043999999994,
+    "cold_s": 0.8385466999989148,
+    "unstaged_pct": -0.007576894696506582,
+    "overhead_s": 2.4499995561200194e-06
+  },
+  "ranking": [
+    "sim",
+    "stimulus",
+    "compile",
+    "setup",
+    "checker",
+    "synth"
+  ],
+  "ties": [
+    [
+      "compile",
+      "setup"
+    ],
+    [
+      "setup",
+      "checker"
+    ]
+  ],
+  "loops": {
+    "sim": {
+      "c": 0.003855912174480854,
+      "s": -0.00012028794642609293,
+      "k": 0.0,
+      "n_rec": -0.031195717377117918,
+      "residual_pct": 1.1181545416740628,
+      "responds_to_m": false,
+      "recommended_m": null,
+      "holdout_err_pct": 5.958080190656293,
+      "pred_whole_x": null,
+      "status": "no-response",
+      "current_m": 128
+    }
+  },
+  "warnings": [],
+  "verdict": [
+    "Biggest stall: sim (57.2%, ceiling 2.34x).",
+    "Batching sim: no recommendation (no-response)."
+  ]
+}

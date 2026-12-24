@@ -1,0 +1,88 @@
+{
+  "stages": {
+    "checker": {
+      "cold_s": 0.10970929999984946,
+      "warm_median_s": 0.10637949999954799,
+      "spread_s": 0.0024113999998007785,
+      "one_time_s": 0.003329800000301475,
+      "count": 1,
+      "flags": [],
+      "share_pct": 11.940544608299643,
+      "fix_ceiling_x": 1.1357261549274222
+    },
+    "setup": {
+      "cold_s": 0.002946699999483826,
+      "warm_median_s": 0.0007846500002415269,
+      "spread_s": 7.9100000220933e-05,
+      "one_time_s": 0.0021620499992422992,
+      "count": 1,
+      "flags": [],
+      "share_pct": 0.08807287428335428,
+      "fix_ceiling_x": 1.0008822485224789
+    },
+    "sim": {
+      "cold_s": 0.24066279999988183,
+      "warm_median_s": 0.2259690999999293,
+      "spread_s": 0.011136499999338412,
+      "one_time_s": 0.014693699999952514,
+      "count": 1,
+      "flags": [],
+      "share_pct": 25.363854113414178,
+      "fix_ceiling_x": 1.340217148445719
+    },
+    "stimulus": {
+      "cold_s": 0.015565499999866006,
+      "warm_median_s": 0.01410359999999855,
+      "spread_s": 0.0030348999998750514,
+      "one_time_s": 0.0014618999998674553,
+      "count": 1,
+      "flags": [],
+      "share_pct": 1.5830556163387974,
+      "fix_ceiling_x": 1.0160989653290518
+    },
+    "synth": {
+      "cold_s": 0.548481300000276,
+      "warm_median_s": 0.5436731000004329,
+      "spread_s": 0.09366249999857246,
+      "one_time_s": 0.004808199999843055,
+      "count": 1,
+      "flags": [],
+      "share_pct": 61.024472787664024,
+      "fix_ceiling_x": 2.569101910955915
+    }
+  },
+  "total": {
+    "warm_s": 0.8901599000000715,
+    "cold_s": 0.9176993999999468,
+    "unstaged_pct": -0.0842601424843685,
+    "overhead_s": 2.499999936844688e-06
+  },
+  "ranking": [
+    "synth",
+    "sim",
+    "checker",
+    "stimulus",
+    "setup"
+  ],
+  "ties": [],
+  "loops": {
+    "sim": {
+      "c": 0.0016435217054254925,
+      "s": 0.0006776425249212755,
+      "n_rec": 0.41231127199858925,
+      "residual_pct": 6.383374947702809,
+      "responds_to_m": true,
+      "recommended_m": null,
+      "holdout_err_pct": 8.222099530734395,
+      "pred_whole_x": null,
+      "status": "verified",
+      "current_m": 129,
+      "already_batched": true
+    }
+  },
+  "warnings": [],
+  "verdict": [
+    "Biggest stall: synth (61.0%, ceiling 2.57x).",
+    "Batching sim: already batched at M=129 (>= recommended M), no gain (verified)."
+  ]
+}

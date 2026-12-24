@@ -1,0 +1,55 @@
+{
+  "stages": {
+    "checker": {
+      "cold_s": 0.0005199999995966209,
+      "warm_median_s": 0.00020474999973885133,
+      "spread_s": 8.600000910519157e-06,
+      "one_time_s": 0.0003152499998577696,
+      "count": 1,
+      "flags": [],
+      "share_pct": 0.0021218741366425017,
+      "fix_ceiling_x": 1.0000212189534572
+    },
+    "solve": {
+      "cold_s": 9.487668699999631,
+      "warm_median_s": 9.649283700000069,
+      "spread_s": 1.4894371999998839,
+      "one_time_s": -0.16161500000043816,
+      "count": 1,
+      "flags": [],
+      "share_pct": 99.99787812586335,
+      "fix_ceiling_x": 30824.458559688108
+    }
+  },
+  "total": {
+    "warm_s": 9.64959675,
+    "cold_s": 9.488385199999357,
+    "unstaged_pct": 0.0011223266940422647,
+    "overhead_s": 2.499999936844688e-06
+  },
+  "ranking": [
+    "solve",
+    "checker"
+  ],
+  "ties": [],
+  "loops": {
+    "solve": {
+      "c": 0.09317811473216231,
+      "s": 0.462139721428547,
+      "k": 0.023058873214283838,
+      "n_rec": 4.95974535175941,
+      "residual_pct": 18.73543481257636,
+      "responds_to_m": true,
+      "recommended_m": 5,
+      "holdout_err_pct": 4.586560749223917,
+      "pred_whole_x": 1.852138354749822,
+      "status": "verified",
+      "current_m": 1
+    }
+  },
+  "warnings": [],
+  "verdict": [
+    "Biggest stall: solve (100.0%, ceiling 30824.46x).",
+    "Batching solve: predicted 1.85x whole-test, held-out error 4.6% (verified)."
+  ]
+}

@@ -94,3 +94,15 @@ code state, or plans** (keep short; move old items to the Done log).
   on 5 M values, predicted the 3 held-out M within 2.6-4.9%. Rule: M >= ~10 x N_rec (~45-64)
   gets >= 90% of the gain. This is a real, predicted test speed-up: from batching, not from the
   profiler. Likely the gysim/Colab speed-up the user saw (fast seed replay = bigger M).
+
+## Whole-Test Stall Finder (2026-12-15) — `wheelbase/stallfinder/`
+- Implemented Tasks 1–7 per `docs/superpowers/plans/2026-12-13-stall-finder.md`:
+  - `pyproject.toml`, `wheelbase/stallfinder/{core,fit,report,_worker,runner,selfcheck,__main__,pytest_plugin}.py`
+  - Unit tests in `tests/stallfinder/` covering core timer, launch-cost fit, summary/gates, runner/worker, selfcheck, and pytest plugin.
+  - Integrations: `examples/gysim_crc32_stalls.py`, `tools/real_ab.py --stalls`, and Colab T4 cell in `docs/claude/workflows.md`.
+- Verified on CPU: `python -m wheelbase.stallfinder selfcheck` passes all 5 checks (`overhead_us = 0.92`, `< 20 us`); all unit tests pass.
+- Pending local/Colab runs:
+  1. `python -m pytest -q tests/stallfinder` on Windows Python 3.13 (including `pytester` plugin test).
+  2. `E:\gpu-yosys-sim\.venv\Scripts\python.exe -m pip install -e E:\wheelbase-lab --no-deps` and CPU `gysim_crc32_stalls.py` run.
+  3. `python tools/real_ab.py --self-check --stalls` smoke check on local COMA-KV.
+  4. Colab T4 cell in `docs/claude/workflows.md` for CRC32 4096 & 262144 lanes.

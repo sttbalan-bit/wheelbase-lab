@@ -24,15 +24,16 @@ the cross-test method, the A/B analyzer, and the results — not the COMA-KV eng
 ```
 
 ## Routing table
-| If the task is about…                                   | Open                          |
-|---------------------------------------------------------|-------------------------------|
-| The wheelbase idea, a new test adaptation, the spec     | `docs/claude/architecture.md` |
-| Running an A/B, the analyzer, results conventions       | `docs/claude/workflows.md`    |
-| Current state, validated runs, next steps, known-bad    | `docs/claude/status.md`       |
-| Accelerator experiments, evidence, regime, tuning plan  | `docs/claude/experiments.md`  |
-| Real-model long-context A/B design (wall-clock tok/s)   | `docs/claude/real-model-ab.md`|
-| Evidence plan: formula as a test-speed predictor (gysim) | `docs/claude/evidence-plan.md`|
-| The pitch / headline numbers                            | `README.md`                   |
+| If the task is about…                                   | Open                                                     |
+|---------------------------------------------------------|----------------------------------------------------------|
+| The wheelbase idea, a new test adaptation, the spec     | `docs/claude/architecture.md`                            |
+| Running an A/B, the analyzer, results conventions       | `docs/claude/workflows.md`                               |
+| Current state, validated runs, next steps, known-bad    | `docs/claude/status.md`                                  |
+| Accelerator experiments, evidence, regime, tuning plan  | `docs/claude/experiments.md`                             |
+| Real-model long-context A/B design (wall-clock tok/s)   | `docs/claude/real-model-ab.md`                           |
+| Evidence plan: formula as a test-speed predictor (gysim) | `docs/claude/evidence-plan.md`                           |
+| Whole-test stall finder package, CLI, pytest plugin     | `wheelbase/stallfinder/`, `docs/superpowers/specs/2026-12-13-stall-finder-design.md` |
+| The pitch / headline numbers                            | `README.md`                                              |
 
 ## Hard rules (always apply)
 - **No speed-up claim without a with/without A/B.** Both arms, otherwise identical.

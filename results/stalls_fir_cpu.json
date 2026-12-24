@@ -1,0 +1,96 @@
+{
+  "stages": {
+    "checker": {
+      "cold_s": 0.012453199999981734,
+      "warm_median_s": 0.013167000000521512,
+      "spread_s": 0.000835699999697681,
+      "one_time_s": -0.0007138000005397771,
+      "count": 1,
+      "flags": [],
+      "share_pct": 0.2860633631657238,
+      "fix_ceiling_x": 1.0028685291774093
+    },
+    "setup": {
+      "cold_s": 0.005979599999591301,
+      "warm_median_s": 0.004304900000533962,
+      "spread_s": 0.002463700000589597,
+      "one_time_s": 0.0016746999990573386,
+      "count": 1,
+      "flags": [],
+      "share_pct": 0.09352731618410388,
+      "fix_ceiling_x": 1.0009360473772597
+    },
+    "sim": {
+      "cold_s": 2.285115599999699,
+      "warm_median_s": 2.3667673499999182,
+      "spread_s": 0.4427654999999504,
+      "one_time_s": -0.08165175000021918,
+      "count": 1,
+      "flags": [],
+      "share_pct": 51.41986997379724,
+      "fix_ceiling_x": 2.0582191537356263
+    },
+    "stimulus": {
+      "cold_s": 0.01144760000079259,
+      "warm_median_s": 0.010773999999855732,
+      "spread_s": 0.0040638999998918734,
+      "one_time_s": 0.0006736000009368581,
+      "count": 1,
+      "flags": [],
+      "share_pct": 0.23407356835909215,
+      "fix_ceiling_x": 1.0023459732421773
+    },
+    "synth": {
+      "cold_s": 2.294538900000589,
+      "warm_median_s": 2.2078131499997653,
+      "spread_s": 0.27406620000056137,
+      "one_time_s": 0.08672575000082361,
+      "count": 1,
+      "flags": [],
+      "share_pct": 47.96646577849384,
+      "fix_ceiling_x": 1.9216459694130936
+    }
+  },
+  "total": {
+    "warm_s": 4.603324250000242,
+    "cold_s": 4.609858800000438,
+    "unstaged_pct": 0.01081501047089685,
+    "overhead_s": 2.499999936844688e-06
+  },
+  "ranking": [
+    "sim",
+    "synth",
+    "checker",
+    "stimulus",
+    "setup"
+  ],
+  "ties": [
+    [
+      "sim",
+      "synth"
+    ],
+    [
+      "checker",
+      "stimulus"
+    ]
+  ],
+  "loops": {
+    "sim": {
+      "c": 0.01653859696382305,
+      "s": 0.0006080122554494053,
+      "n_rec": 0.03676323068875715,
+      "residual_pct": 1.6674924913255538,
+      "responds_to_m": false,
+      "recommended_m": null,
+      "holdout_err_pct": 11.052044911065293,
+      "pred_whole_x": null,
+      "status": "no-response",
+      "current_m": 129
+    }
+  },
+  "warnings": [],
+  "verdict": [
+    "Biggest stall: sim (51.4%, ceiling 2.06x).",
+    "Batching sim: no recommendation (no-response)."
+  ]
+}
