@@ -1,0 +1,105 @@
+{
+  "name": "mock_ai_q8_m1_llm200ms",
+  "device": "cpu",
+  "repeats": 4,
+  "stages": {
+    "init": {
+      "cold_s": 0.024342733000025873,
+      "warm_median_s": 0.00014743250000037733,
+      "spread_s": 0.00011206000010588468,
+      "share_pct": 0.0542425663256048,
+      "one_time_s": 0.024195300500025496,
+      "count": 1,
+      "fix_ceiling_x": 1.0005422445315215,
+      "flags": []
+    },
+    "embed": {
+      "cold_s": 7.341699995322415e-05,
+      "warm_median_s": 1.1095499985458446e-05,
+      "spread_s": 8.237000088229252e-06,
+      "share_pct": 0.004082196217763631,
+      "one_time_s": 6.23214999677657e-05,
+      "count": 1,
+      "fix_ceiling_x": 1.0000407878780164,
+      "flags": [
+        "tied"
+      ]
+    },
+    "search": {
+      "cold_s": 0.07132657999989078,
+      "warm_median_s": 0.07157011550003745,
+      "spread_s": 0.0002475420000109807,
+      "share_pct": 26.331688989415774,
+      "one_time_s": -0.00024353550014666325,
+      "count": 1,
+      "fix_ceiling_x": 1.3570110107718187,
+      "flags": []
+    },
+    "rerank": {
+      "cold_s": 1.555699998334603e-05,
+      "warm_median_s": 1.6227499997967243e-05,
+      "spread_s": 9.34899992444116e-06,
+      "share_pct": 0.0059703338472605234,
+      "one_time_s": -6.705000146212114e-07,
+      "count": 1,
+      "fix_ceiling_x": 1.00005965461479,
+      "flags": [
+        "tied"
+      ]
+    },
+    "generate": {
+      "cold_s": 0.2000834619999523,
+      "warm_median_s": 0.20005734999995184,
+      "spread_s": 4.813300006389909e-05,
+      "share_pct": 73.6040159141936,
+      "one_time_s": 2.611200000046665e-05,
+      "count": 1,
+      "fix_ceiling_x": 3.7792267869440095,
+      "flags": []
+    }
+  },
+  "total": {
+    "warm_s": 0.2720404464999433,
+    "cold_s": 0.29602621399999407,
+    "unstaged_pct": 0.08756988272707542,
+    "overhead_s": 2.1900001456742757e-07,
+    "sync_count": 0
+  },
+  "ranking": [
+    "generate",
+    "search",
+    "init",
+    "rerank",
+    "embed"
+  ],
+  "ties": [
+    [
+      "rerank",
+      "embed"
+    ]
+  ],
+  "loops": {
+    "search": {
+      "c": 0.0009226118367248235,
+      "s": 0.008020269198882834,
+      "b": 0.0,
+      "n_rec": 8.693004879878801,
+      "residual_pct": 0.055182832378978995,
+      "responds_to_m": true,
+      "saturated": false,
+      "cycles": 8,
+      "current_m": 1,
+      "recommended_m": 8,
+      "holdout_m": 6,
+      "holdout_s": 0.0029327567499990437,
+      "holdout_err_pct": 0.17313449380053442,
+      "pred_whole_x": 1.2601962414505186,
+      "status": "verified"
+    }
+  },
+  "warnings": [],
+  "verdict": [
+    "Biggest stall: generate (73.6%, ceiling 3.78x).",
+    "Batching search: predicted 1.26x whole-test (recommend M=8), held-out error 0.2% (verified)."
+  ]
+}

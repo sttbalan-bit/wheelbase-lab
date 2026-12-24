@@ -1,0 +1,95 @@
+{
+  "name": "mock_ai_q8_m1_llm200ms",
+  "device": "cpu",
+  "repeats": 4,
+  "stages": {
+    "init": {
+      "cold_s": 0.027055948999986867,
+      "warm_median_s": 0.00010401549997141046,
+      "spread_s": 9.225999917816807e-06,
+      "share_pct": 0.03831397914693451,
+      "one_time_s": 0.026951933500015457,
+      "count": 1,
+      "fix_ceiling_x": 1.0003831689283684,
+      "flags": []
+    },
+    "embed": {
+      "cold_s": 4.182100002481093e-05,
+      "warm_median_s": 7.888999988381329e-06,
+      "spread_s": 1.2250000054336851e-06,
+      "share_pct": 0.0029059032656487474,
+      "one_time_s": 3.39320000364296e-05,
+      "count": 1,
+      "fix_ceiling_x": 1.0000290509553624,
+      "flags": []
+    },
+    "search": {
+      "cold_s": 0.07129609500003653,
+      "warm_median_s": 0.07133939000001988,
+      "spread_s": 9.369899999001063e-05,
+      "share_pct": 26.277774962068726,
+      "one_time_s": -4.3294999983345406e-05,
+      "count": 1,
+      "fix_ceiling_x": 1.3562946345690732,
+      "flags": []
+    },
+    "rerank": {
+      "cold_s": 1.4072999988457013e-05,
+      "warm_median_s": 1.1017499986110124e-05,
+      "spread_s": 1.4159999750518182e-06,
+      "share_pct": 0.004058282321723195,
+      "one_time_s": 3.0555000023468892e-06,
+      "count": 1,
+      "fix_ceiling_x": 1.0000405720101657,
+      "flags": []
+    },
+    "generate": {
+      "cold_s": 0.200041868000028,
+      "warm_median_s": 0.20001953950000484,
+      "spread_s": 1.3417999980447348e-05,
+      "share_pct": 73.67694687319697,
+      "one_time_s": 2.23285000231499e-05,
+      "count": 1,
+      "fix_ceiling_x": 3.7956898266265022,
+      "flags": []
+    }
+  },
+  "total": {
+    "warm_s": 0.2715652230000103,
+    "cold_s": 0.298545488000002,
+    "unstaged_pct": 0.030700359611094945,
+    "overhead_s": 2.1950000927972724e-07,
+    "sync_count": 0
+  },
+  "ranking": [
+    "generate",
+    "search",
+    "init",
+    "rerank",
+    "embed"
+  ],
+  "ties": [],
+  "loops": {
+    "search": {
+      "c": 0.0009133429619562544,
+      "s": 0.008010431047823065,
+      "n_rec": 8.770452482237154,
+      "residual_pct": 0.03164236231538077,
+      "responds_to_m": true,
+      "current_m": 1,
+      "recommended_m": null,
+      "holdout_m": 6,
+      "holdout_s": 0.0029145601874986937,
+      "holdout_err_pct": 22.85577724885784,
+      "pred_whole_x": 1.3034478380293644,
+      "status": "withheld"
+    }
+  },
+  "warnings": [
+    "loop 'search': held-out error 22.9% > 15% (formula does not fit here)"
+  ],
+  "verdict": [
+    "Biggest stall: generate (73.7%, ceiling 3.80x).",
+    "Batching search: withheld (held-out error 22.9%, formula does not fit here)."
+  ]
+}

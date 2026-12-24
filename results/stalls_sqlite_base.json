@@ -1,0 +1,84 @@
+{
+  "name": "sqlite_ingest_d100_m1",
+  "device": "cpu",
+  "repeats": 4,
+  "stages": {
+    "init": {
+      "cold_s": 0.021610820999995894,
+      "warm_median_s": 0.008600552999993738,
+      "spread_s": 0.0013225779999999077,
+      "share_pct": 0.6894638256082994,
+      "one_time_s": 0.013010268000002156,
+      "count": 1,
+      "fix_ceiling_x": 1.0069420095779138,
+      "flags": []
+    },
+    "parse_chunk": {
+      "cold_s": 0.003268353000009938,
+      "warm_median_s": 0.0007218524999998976,
+      "spread_s": 3.933100001063394e-05,
+      "share_pct": 0.05786734715491047,
+      "one_time_s": 0.0025465005000100405,
+      "count": 1,
+      "fix_ceiling_x": 1.0005789675280838,
+      "flags": []
+    },
+    "upsert": {
+      "cold_s": 1.2398173630000002,
+      "warm_median_s": 1.236250863500004,
+      "spread_s": 0.760045562000002,
+      "share_pct": 99.10412153275458,
+      "one_time_s": 0.003566499499996212,
+      "count": 1,
+      "fix_ceiling_x": 110.75520575565591,
+      "flags": []
+    },
+    "verify": {
+      "cold_s": 0.001750512000000981,
+      "warm_median_s": 0.0018530179999984853,
+      "spread_s": 0.00030764199998145614,
+      "share_pct": 0.14854729448221826,
+      "one_time_s": -0.0001025059999975042,
+      "count": 1,
+      "fix_ceiling_x": 1.0014875774170544,
+      "flags": []
+    }
+  },
+  "total": {
+    "warm_s": 1.2475145740000073,
+    "cold_s": 1.2667276479999998,
+    "unstaged_pct": 0.007077031551470872,
+    "overhead_s": 2.2074999961319008e-07,
+    "sync_count": 0
+  },
+  "ranking": [
+    "upsert",
+    "init",
+    "verify",
+    "parse_chunk"
+  ],
+  "ties": [],
+  "loops": {
+    "upsert": {
+      "c": 5.967730943465255e-05,
+      "s": 0.005814537499142449,
+      "n_rec": 97.43296998852547,
+      "residual_pct": 32.25978912749306,
+      "responds_to_m": true,
+      "current_m": 1,
+      "recommended_m": null,
+      "holdout_m": 50,
+      "holdout_s": 9.520110500001048e-05,
+      "holdout_err_pct": -84.83825310376618,
+      "pred_whole_x": 40.041021571853086,
+      "status": "withheld"
+    }
+  },
+  "warnings": [
+    "loop 'upsert': held-out error 84.8% > 15% (formula does not fit here)"
+  ],
+  "verdict": [
+    "Biggest stall: upsert (99.1%, ceiling 110.76x).",
+    "Batching upsert: withheld (held-out error 84.8%, formula does not fit here)."
+  ]
+}

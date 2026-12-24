@@ -1,0 +1,81 @@
+{
+  "name": "sqlite_ingest_d100_m300_wal_pool",
+  "device": "cpu",
+  "repeats": 4,
+  "stages": {
+    "init": {
+      "cold_s": 0.017393742999999517,
+      "warm_median_s": 0.0029388934999943217,
+      "spread_s": 0.00025825599999507176,
+      "share_pct": 35.41038618595774,
+      "one_time_s": 0.014454849500005196,
+      "count": 1,
+      "fix_ceiling_x": 1.525784971378668,
+      "flags": [
+        "tied"
+      ]
+    },
+    "parse_chunk": {
+      "cold_s": 0.00379809000000364,
+      "warm_median_s": 0.0008547564999972224,
+      "spread_s": 2.2801999989496835e-05,
+      "share_pct": 10.298861717826014,
+      "one_time_s": 0.0029433335000064176,
+      "count": 1,
+      "fix_ceiling_x": 1.1113881985049272,
+      "flags": []
+    },
+    "upsert": {
+      "cold_s": 0.00366289299999778,
+      "warm_median_s": 0.0028365524999998115,
+      "spread_s": 0.0027161940000013374,
+      "share_pct": 34.1772913723928,
+      "one_time_s": 0.0008263404999979684,
+      "count": 1,
+      "fix_ceiling_x": 1.4983510708952987,
+      "flags": [
+        "tied"
+      ]
+    },
+    "verify": {
+      "cold_s": 0.0016233650000003763,
+      "warm_median_s": 0.001669321500003207,
+      "spread_s": 0.000468576999992365,
+      "share_pct": 20.113460723823444,
+      "one_time_s": -4.595650000283058e-05,
+      "count": 1,
+      "fix_ceiling_x": 1.24337300759497,
+      "flags": [
+        "tied"
+      ]
+    }
+  },
+  "total": {
+    "warm_s": 0.008528428499992913,
+    "cold_s": 0.026630574999998657,
+    "unstaged_pct": 2.6840173426855896,
+    "overhead_s": 2.845000039997103e-07,
+    "sync_count": 0
+  },
+  "ranking": [
+    "init",
+    "upsert",
+    "verify",
+    "parse_chunk"
+  ],
+  "ties": [
+    [
+      "init",
+      "upsert"
+    ],
+    [
+      "upsert",
+      "verify"
+    ]
+  ],
+  "loops": {},
+  "warnings": [],
+  "verdict": [
+    "Biggest stall: init (35.4%, ceiling 1.53x)."
+  ]
+}

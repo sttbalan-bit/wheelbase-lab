@@ -1,0 +1,93 @@
+{
+  "name": "mock_ai_q24_m1_llm20ms",
+  "device": "cpu",
+  "repeats": 4,
+  "stages": {
+    "init": {
+      "cold_s": 0.022878881999986334,
+      "warm_median_s": 0.00013507099998832928,
+      "spread_s": 2.2107000006599264e-05,
+      "share_pct": 0.057746343706864496,
+      "one_time_s": 0.022743810999998004,
+      "count": 1,
+      "fix_ceiling_x": 1.0005775576348912,
+      "flags": []
+    },
+    "embed": {
+      "cold_s": 0.00011235299996315007,
+      "warm_median_s": 1.7366999998102983e-05,
+      "spread_s": 2.551999955358042e-06,
+      "share_pct": 0.007424841388116052,
+      "one_time_s": 9.498599996504709e-05,
+      "count": 1,
+      "fix_ceiling_x": 1.0000742231692314,
+      "flags": []
+    },
+    "search": {
+      "cold_s": 0.2139735220000034,
+      "warm_median_s": 0.21369011549998618,
+      "spread_s": 0.00011027300001842377,
+      "share_pct": 91.3580476748376,
+      "one_time_s": 0.0002834065000172359,
+      "count": 1,
+      "fix_ceiling_x": 11.521012916633007,
+      "flags": []
+    },
+    "rerank": {
+      "cold_s": 2.873200003250531e-05,
+      "warm_median_s": 2.970200000618206e-05,
+      "spread_s": 5.929000053583877e-06,
+      "share_pct": 0.01269837271721154,
+      "one_time_s": -9.699999736767495e-07,
+      "count": 1,
+      "fix_ceiling_x": 1.000126947244708,
+      "flags": []
+    },
+    "generate": {
+      "cold_s": 0.020077391000029365,
+      "warm_median_s": 0.020031730999988895,
+      "spread_s": 1.9824000048629387e-05,
+      "share_pct": 8.564082767350211,
+      "one_time_s": 4.566000004047055e-05,
+      "count": 1,
+      "fix_ceiling_x": 1.0936197037070434,
+      "flags": []
+    }
+  },
+  "total": {
+    "warm_s": 0.23400090849997923,
+    "cold_s": 0.25729189300000144,
+    "unstaged_pct": 0.04141949731428252,
+    "overhead_s": 2.145000053133117e-07,
+    "sync_count": 0
+  },
+  "ranking": [
+    "search",
+    "generate",
+    "init",
+    "rerank",
+    "embed"
+  ],
+  "ties": [],
+  "loops": {
+    "search": {
+      "c": 0.0009021626793484952,
+      "s": 0.008013308884057444,
+      "n_rec": 8.882332496667148,
+      "residual_pct": 0.06774514238132434,
+      "responds_to_m": true,
+      "current_m": 1,
+      "recommended_m": 80,
+      "holdout_m": 6,
+      "holdout_s": 0.0022453075833333003,
+      "holdout_err_pct": 0.3381907835224823,
+      "pred_whole_x": 5.274247609196282,
+      "status": "verified"
+    }
+  },
+  "warnings": [],
+  "verdict": [
+    "Biggest stall: search (91.4%, ceiling 11.52x).",
+    "Batching search: predicted 5.27x whole-test (recommend M=80), held-out error 0.3% (verified)."
+  ]
+}

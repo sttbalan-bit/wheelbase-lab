@@ -106,3 +106,24 @@ code state, or plans** (keep short; move old items to the Done log).
   2. `E:\gpu-yosys-sim\.venv\Scripts\python.exe -m pip install -e E:\wheelbase-lab --no-deps` and CPU `gysim_crc32_stalls.py` run.
   3. `python tools/real_ab.py --self-check --stalls` smoke check on local COMA-KV.
   4. Colab T4 cell in `docs/claude/workflows.md` for CRC32 4096 & 262144 lanes.
+
+## Cross-Domain Validation & Fit Upgrades (2026-12-24)
+- **Upgraded `wheelbase/stallfinder/fit.py` & `report.py`:**
+  - Exact discrete launch rate `ceil(N / M) / N` (eliminates partial-batch ceiling error on non-divisible `M`).
+  - Relative-error WLS (`w_i = 1 / y_i^2`) for high-dynamic-range sweeps (`1000x` range: `+7.11% -> -0.08%`).
+  - Guarded U-shaped saturation fit (`y = c + s*x(M) + b*M`, interior optimum `M* = sqrt(s/b)`).
+  - Pareto-snapped `recommend_m` (smallest `M` achieving the same discrete launch count).
+  - All 28 unit tests + `selfcheck` (`0.90 us/stage`) pass.
+- **SQLite + FTS5 (`examples/sqlite_ingest_stalls.py`) — Windows NTFS (`100 docs = 300 chunks`):**
+  - Baseline (`M=1`, `DELETE`/`FULL`): `38.740 s` warm (`upsert` `38.544 s`, 99.6%, ceiling `198.20x`, `N_rec = 112.2`, `s = 119.5 ms/commit`, holdout `-27.6%` honestly `withheld`).
+  - Batch + WAL (`M=300`, `--wal`): `196.12 ms` (**197.5x**); exposed `verify` close-time WAL checkpoint fsync (`119.99 ms`, 65.3%, ceiling `2.58x`).
+  - + Connection pool (`--pool`): **`11.27 ms`** (**3,437x** cumulative); all 4 stages `tied` (`<= 1.56x` ceiling).
+- **Mock AI / RAG Search (`examples/mock_ai_search_stalls.py`) — Windows CPU:**
+  - Search-bound (`24` queries, `8 ms` RTT, `20 ms` LLM): `N_rec = 7.15`, `Rec M = 24`, holdout `-1.1%` (`verified`). Predicted **4.29x**, measured **4.10x** (`241.39 ms -> 58.92 ms`, 4.6% error).
+  - LLM-bound (`8` queries, `8 ms` RTT, `200 ms` LLM): discrete fit passed `M=6` holdout at **`-1.7%`** (`verified`, down from `+22.9%` `withheld` under old `1/M`), flagged `generate` (`72.8%`, ceiling `3.66x`).
+- **Large SQLite + FTS5 DB — Colab Linux (`50,000 docs = 150,000 chunks`, `154.2 MB`):**
+  - Arm 1 Base (`M=100`, `DELETE`/`FULL`): `19.949 s` warm (`upsert` `15.605 s`, 78.2%), `c = 27.92 us/row`, `s = 7.28 ms/commit`, `N_rec = 260.79`, `Rec M = 2344`, holdout `M=5000` **`-3.7%` (`verified`)**, predicted **`2.22x`**.
+  - Arm 2 WAL + Pool (`M=10,000`): `8.862 s` (**`2.25x` measured vs. `2.22x` predicted — 1.3% error!**).
+  - Arm 3 + Deferred FTS5 (`--defer-index`): **`7.911 s`** (**`2.52x`** cumulative); `upsert` dropped **26.2x** (`15.605 s -> 595.10 ms`, 7.5%), exposing `index_build` (`2.941 s`, 37.2%, ceiling `1.59x`).
+  - Note: warm `init` (`2.28-3.15 s` vs. `19-51 ms` cold) reflects `DELETE` teardown of 150K rows from the prior repeat.
+- **Pending:** Push updated `wheelbase/`, `examples/`, `README.md`, and verified result JSONs to GitHub; optional T4 `real_ab.py --oracle --device cuda` ceiling check for COMA-KV.
