@@ -1,0 +1,5 @@
+# Phase 38 | First completion fallback
+
+Fresh 12 paired trials per scenario, seed 38001. Compare existing selective against a new first-completion check. When the learner would stay passive, signal after either job computes its result. Only move a pending partner after the dispatch margin has elapsed and cancellation succeeds. Do not override the three-request pause. The relief worker shares CPUs. This experiment assumes one private future per job and does not move running work. Require at least 11 of 12 unseen and recurring queues rescued per queue scenario and at least 50% lower first-time median than selective. Require zero final moves on clear and already-running controls, exactly one start per task, and report any new overhead. Record full histories. The controlled workload is not a production throughput benchmark.
+
+Revision after the Phase 37 miss. If the first completion is early, wait up to the remaining dispatch margin. Wake immediately if the partner starts. Preserve the same tests and report the cost when the queue clears.

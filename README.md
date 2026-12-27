@@ -11,6 +11,10 @@ repo (LLM KV-cache decode). This repo holds the cross-test methodology, the
 **Whole-Test Stall Finder** (`wheelbase/stallfinder/`), runnable domain examples,
 and verified results across GPU, CPU, disk I/O, and AI-search pipelines.
 
+## StallFinder queue research
+
+[Phases 35–42](research/stallfinder/README.md) test when a waiting job can safely move to a relief worker. The experimental scripts include a shared-pool comparison, clean workloads and replay checks. They run separately from the package and scoreboard.
+
 ## Verified Cross-Domain Scoreboard
 
 | Domain | Hardware / Scale | Fitted `N_rec` | Holdout err | Predicted vs. Measured | Headline Result |
